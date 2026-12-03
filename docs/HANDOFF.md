@@ -116,23 +116,38 @@ each name.
 heading rows (staging has none either).
 
 ### 3.2 Status tooltip
-Dark `#1F1F24`, 260 wide, 8px radius, centred **above** the pill with a 6px
-arrow. Bold reason, one line of detail, the fix in `#C9B3EE` ("Reconnect →").
-Hover and keyboard focus. None on Working, except "Ready — no agent assigned".
+Dark `#1F1F24`, 260 wide, 8px radius, 10×12 padding, 12px `#EDEDF0`, centred
+**above** the pill with a 6px arrow; fades in 120ms rising 4px. Content: bold
+reason, the full detail sentence (§6.2, wraps to 2–3 lines), then the fix in
+`#C9B3EE`: "Reconnect →" · "Verify in Meta →" · "Refresh access →" · "Finish
+setup →". The tooltip is informational — it isn't clickable; the row click
+opens the panel. Hover and keyboard focus (pill is focusable). Working: none,
+except no agent → "**Ready — no agent assigned**" / "Assign an agent so
+customers get replies." with no fix line.
 
 ### 3.3 Filter and Sort menus
 Popover, 250 wide, max 440 tall, scrolls.
 
 | Menu | Options (default **bold**) |
 |---|---|
-| Filter → Provider | **Any** · Meta · 360dialog — radios, count each |
-| Filter → Agent | **Any** · Has an agent · No agent — radios, count each |
-| Filter → Tags | checkboxes, every workspace tag, count each. Any-of |
-| Filter footer | "Clear all filters" (only when one is on) |
-| Sort by | **Status** "Most urgent first" · Name A–Z · Recently added · Daily limit · Most used |
+| Filter → PROVIDER | **Any** · Meta · 360dialog — radios; count on Meta / 360dialog (not on Any) |
+| Filter → AGENT | **Any** · Has an agent · No agent — radios; count on the two options (not on Any) |
+| Filter → TAGS | checkboxes, every workspace tag A–Z (incl. ones created this session), count each. A number matches if it has **any** ticked tag |
+| Filter footer | "Clear all filters" (purple, only when a filter is on). Clears filters, **not** the search |
+| SORT BY | **Status** (sub-line "Most urgent first, grouped") · Name A–Z · Recently added · Daily limit · Most used |
 
-Filter stays open while you pick; Sort closes on a pick. Nothing matches →
-"No numbers match these filters" + **Clear filters**.
+- Counts in the Filter menu are over **all** numbers (they ignore search and
+  other filters). Tab counts are **after** search and filters.
+- Filter stays open while you pick; Sort closes on a pick. Clicking a trigger
+  again closes its menu. Menus sit 6px under the trigger, kept 12px inside the
+  window.
+- Sort ≠ Status → the Sort button turns purple like an active filter.
+  Rules: Name = A–Z; Recently added = newest first; Daily limit = highest
+  first; Most used = most campaigns first.
+- **Clear** (purple 12px link) appears right of Sort when a search or any
+  filter is on; it clears search, filters **and** resets the tab to All.
+- Nothing matches → "No numbers match these filters." + **Clear filters** (does
+  the same as Clear).
 
 ### 3.4 Row ⋯ menu
 200 wide, opens under the ⋯ right-aligned to it, flips up if no room. Click
@@ -142,8 +157,8 @@ outside or ⋯ again closes.
 |---|---|
 | View details | opens the panel |
 | Copy number | copies; toast "Number copied" |
-| Copy API key | copies; toast "API key copied" — *staging has this* |
-| Check delivery | toast "Checking delivery…" → "Delivery OK · {name} can send messages" or "Delivery failing · {reason}" — *staging has this* |
+| Copy API key | copies; toast "API key copied" — *staging has this*. Shown for Meta and 360dialog numbers |
+| Check delivery | toast "Checking delivery…", 900ms later "Delivery OK · {name} can send messages" (Working **and** Action needed) or error toast "Delivery failing · {reason}" (Can't send) — *staging has this* |
 | Remove number | red, under a divider → §7.2 |
 
 ---
@@ -161,8 +176,15 @@ Popover 280 wide, search field at the top ("Search agents").
 | ON ANOTHER NUMBER | agent + "Moves from {number}" → **Move agent** (§5) |
 | (divider) | **Disconnect agent**, red — only if the number has one |
 
-From the **table** a pick applies at once. From the **panel** it's a draft
-until Save (§6.5).
+- The search field is focused on open and filters options (group labels stay).
+  Clicking CURRENT just closes. Opens 6px under the box, kept inside the
+  window; 120ms pop.
+- From the **table** a pick applies at once — toast "{agent} now replies on
+  {name}"; **Disconnect agent** applies at once with no confirm — toast
+  "{agent} disconnected from {name}"; an agent on another number opens Move
+  agent (§5).
+- From the **panel** every pick — including *On another number* and
+  *Disconnect* — only changes the draft; Move agent appears at Save (§6.5).
 
 ---
 
@@ -187,12 +209,14 @@ An agent can only reply on one number at a time.
 | Part | Spec |
 |---|---|
 | Graphic | `#FAF9F9` box, 1px `#ECEBEB`, 12px radius. Agent name semibold with its initial tile; under it the old number (white pill, grey, **struck through**) → the new one (`#F1ECFB`, purple, medium) |
-| Summary | amber box `#FFF4E5`, 10px radius: ⚠ + "**{old number}** will be left without an agent"; line 2 (12px amber): "N campaigns send from it · **Show details** ⌄" |
+| Summary | amber box `#FFF4E5`, 10px radius: ⚠ + "**{old number}** will be left without an agent"; line 2 (12px amber): "1 campaign sends from it" / "N campaigns send from it" · **Show details** ⌄ (underlined amber link, weight 500). No campaigns → just "Show details". Toggles to "Hide details", chevron turns 180° |
 | Details | collapsed by default, opens with a height ease. Two lists, grey uppercase 11.5 headings, 4px grey bullets, no bold: |
-| ↳ What changes | "{agent} stops replying on {old}" · "{agent} starts replying on {new}" · "{previous agent} stops replying on {new}" *(if it had one)* · grey: "{old} won't reach any agent until you **connect one**" — *connect one* in purple, opens a mini picker of the freed agent + available agents |
+| ↳ What changes | "{agent} stops replying on {old}" · "{agent} starts replying on {new}" · "{previous agent} stops replying on {new}" *(if it had one)* · grey: "{old} won't reach any agent until you **connect one**" — *connect one* in purple |
+| ↳ connect one | mini picker "CONNECT TO {OLD NAME}": the freed agent ("Freed up from {new}") + available agents ("Available"). None → "No free agents right now." |
 | ↳ Affected campaigns | "{name} · {type}" (type grey), max 3, then "+N more" |
-| Replacement picked | the summary turns green `#E8F6EE`: ✓ "**{agent}** will reply on {old}" · Change · Remove · Show details; the "won't reach" line is replaced by "{agent} moves from {new} to {old}" |
-| Confirm | "Move agent" → toast "{agent} moved to {number}" + **Undo** (6s) — restores every assignment, incl. the replacement |
+| Replacement picked | the summary turns green `#E8F6EE`: ✓ "**{rep}** will reply on {old}" · Change · Remove · Show details. The "won't reach" line goes. If {rep} is the agent freed from {new}, its line becomes "{rep} moves from {new} to {old}"; if it's an available agent, a line "{rep} starts replying on {old}" is added. **Remove** goes back to no replacement |
+| Confirm | "Move agent" → toast "{agent} moved to {new}" (+ " · {rep} now on {old}" with a replacement) + **Undo** (6s) — restores every assignment; then toast "Move undone" |
+| Close | ×, Cancel, Esc, backdrop → back to the panel if it was opened from Save, otherwise to the list |
 
 "Affected campaigns" = campaigns **sending from the number being left** —
 replies arrive on the sending number, and it won't have an agent (§11.3).
@@ -209,8 +233,10 @@ saying which number.
 
 ### 6.1 Header
 Name 18px semibold + status pill (centred) · ×. Line 2 (12px grey): phone ·
-copy icon · "via {provider}". Tabs **Overview** · **Connection** — active purple
-with a 2px underline.
+copy icon · "via {provider}". Tabs **Overview** · **Connection**, 20 apart —
+active purple with a 2px underline, inactive `#7A7A83`. Header and footer stay
+put while the body scrolls. Shadow `-12px 0 32px rgba(24,18,38,.12)`. The title
+shows the **saved** name (not the draft). Copy icons toast "Copied".
 
 ### 6.2 Problem alert (Overview, only when the status isn't Working)
 
@@ -223,8 +249,18 @@ the alert's colour, white outlined button, secondary as a text link.
 | Icon | 20 disc `#D97706`, white **!** | 20 disc `#D92D20`, white **×** |
 | Title (13px semibold) | `#9A5208` | `#B42318` |
 | Text (12px, up to 3 lines) | `#B98A4F` | `#CF7B72` |
-| Button (32 tall, white) | text `#B45309`, edge `#F3D19E`; hover `#FFF3DB` | text `#C0271B`, edge `#F5B5AE`; hover `#FEE4E2` |
-| Link (12px, underlined) | `#9A5208` | `#B42318` |
+| Button (32 tall, white, 12.5px medium, 8px radius) | text `#B45309`, edge `#F3D19E`; hover fill `#FFF3DB`, edge `#E9B96B` | text `#C0271B`, edge `#F5B5AE`; hover fill `#FEE4E2`, edge `#EE8F85` |
+| Link (12px medium, underlined) | `#9A5208` | `#B42318` |
+
+Layout: icon + title/text on top; button and link on a row below, indented to
+the text (30px).
+
+**Fix buttons** (alert button, and Refresh access / Update key on the
+Connection tab) clear the issue and toast: expired "Reconnected — sending
+resumed" · verify "Synced from Meta — number is registered and ready" ·
+expiring "Access refreshed for 60 days" · setup "360dialog setup complete" ·
+no issue "Access refreshed". **WhatsApp Manager ↗** opens
+`business.facebook.com/wa/manage/phone-numbers/` in a new tab.
 
 | Cause | Title | Text | Button | Link |
 |---|---|---|---|---|
@@ -252,11 +288,15 @@ Heading "Activity". Three cards in a row, 1px `#ECEBEB`, 10px radius: label
 |---|---|
 | Quality rating | ● High / ● Medium / "Not rated" |
 | Daily limit | "1,000 people" / "—" |
-| Campaigns | count + **Hide ⌃ / View ⌄** (purple). Open by default |
+| Campaigns | count + **Hide ⌃ / View ⌄** (purple, 12px). Open by default. Whole card is the toggle: hover edge `#CDB9F0`; open = `#632E9B` edge, `#FCFAFF`. **0 campaigns** → grey "None", not clickable |
 
-Under it, the campaign list: name (medium), type line (grey), pill (Active /
-Scheduled / Paused), ›. Each row opens the campaign page (placeholder until the
-campaigns round).
+Values 14px semibold `#2A2A31`. Quality "Low" (red dot) is supported.
+
+Under it, the campaign list (1px `#ECEBEB`, 10px radius): name (13px medium
+`#3B3B44`), type line (12px grey), pill 11px (Active / Scheduled / Paused —
+Paused when the number can't send), › . Hover `#FAF8FD`, name turns purple.
+Each row opens the campaign page (§7.4). Open/closed is remembered across
+numbers until reload.
 
 No divider lines between Setup and Activity — spacing only.
 
@@ -274,9 +314,17 @@ Agent, Name and Tags are a **draft** until saved. Footer, sticky at the bottom,
 | Saved | **✓ All changes saved**, green, fades after 2.5s | disabled |
 
 - Changing something back to how it was returns to "nothing changed".
-- **The panel stays open after saving.**
-- Saved agent is on another number → **Move agent** opens first; Cancel or
-  confirm returns to the panel.
+- **The panel stays open after saving.** "✓ All changes saved" fades over
+  300ms after 2.5s.
+- Name is trimmed on save; empty name → error toast "Name can't be empty",
+  nothing saved.
+- Saved agent is on another number → Name and Tags are saved **at once**
+  (no Saving… step), then **Move agent** opens for the agent. Confirm → back to
+  the panel with "✓ All changes saved"; Cancel → back to the panel, agent
+  unchanged.
+- Switching Overview ↔ Connection keeps the draft. Only ×, scrim and Esc are
+  guarded — leaving another way (Remove, a campaign link, the URL) drops the
+  draft. Enter in Name blurs the field.
 
 *Staging had:* Agent applied instantly ("Changes apply right away") while Name
 and Tags waited for Save, and "All changes saved" showed next to an active
@@ -288,10 +336,11 @@ Discard.
 |---|---|
 | Field | chips + inline input, 36 min tall, 8px radius; focus ring `#EDE6FA`. Input placeholder **purple** medium: "Choose or create a tag" (none yet) / "Add tag" |
 | Chips | 12px, `#F6F5F5`, 1px `#E6E5E5`, × to remove |
-| Menu | under the field: "WORKSPACE TAGS", tags not on this number, filtered as you type |
-| Create | text that isn't a tag → **Create "VIP"** (purple +). Joins the workspace list; toast "Tag "VIP" created". Case-insensitive, no duplicates |
-| Keys | ↑ ↓ move · Enter or comma add · Backspace on empty removes the last · Esc closes |
-| Limits | staging's: **5 tags × 30 characters** |
+| Menu | opens on focus, 4px under the field, max 220 tall: label "WORKSPACE TAGS" (hidden while typing), tags not on this number, filtered as you type. Nothing left → "No more tags. Type to create one." Option hover/active `#F5F2FB` |
+| Create | text that isn't a tag → **+ Create “VIP”** (curly quotes, value bold). Joins the workspace list (stays even if the draft is discarded); toast "Tag “VIP” created". Case-insensitive, no duplicates |
+| Keys | ↑ ↓ move (wrap) · Enter or comma add · Backspace on empty removes the last · Esc closes the menu and leaves the field |
+| Limits | staging's: **5 tags × 30 characters**. At 5 the input disappears. Clicking empty space in the field focuses the input |
+| Hint / counter | 11px `#9A9AA2` |
 
 No tag colours — grey everywhere (§11.5).
 
@@ -304,14 +353,15 @@ Label/value rows (label 140, grey; value dark grey).
 | Verified name | the name, or grey "Not set yet — customers see the phone number" |
 | Business account | WABA name |
 | Phone number ID | id + copy |
-| Facebook access *(Meta)* / API key *(360dialog)* | pill (Working / Expires in 3 days / Expired) + **Refresh access** / **Update key** |
+| Facebook access *(Meta)* / API key *(360dialog)* | pill — Expired (red) · Not registered (red) · Expires in 3 days (amber) · Setup incomplete (amber) · Working (green) — + **Refresh access** / **Update key** (fixes the issue, §6.2) |
 
 **360dialog only:** "Manage connection on 360dialog — Billing, display name and
 number settings live there." + **Open ↗** (§11.4).
 
 **Remove number** card: `#FFF8F7`, 1px `#F3D2CE`, 12px radius. Title red;
-text "Disconnects {agent} and pauses **N campaigns**. Approved templates stay
-in Meta."; solid button `#C23A2C` (hover `#AE2F22`, pressed `#99281C`), white
+text (`#62626C`) "Disconnects {agent} and pauses **N campaign(s)**. Approved
+templates stay in Meta." — "any agent" when none, the "and pauses…" part
+dropped with 0 campaigns; solid button `#C23A2C` (hover `#AE2F22`, pressed `#99281C`), white
 text → §7.2.
 
 *Staging had* the Danger zone on the General tab with the everyday edits.
@@ -323,9 +373,17 @@ text → §7.2.
 | Panel in | 190ms | `cubic-bezier(.22,1,.36,1)`, `translateX(100%)` → 0 |
 | Panel out | 140ms | `cubic-bezier(.55,0,.75,.4)`, 0 → `translateX(100%)` |
 | Scrim | 160ms in / 140ms out | fade |
+| Modals (connect, move, remove) | 160ms | rise 8px + fade, ease-out |
+| Menus, pickers | 120ms | rise 8px + fade |
+| Toast | 150ms | rise + fade |
+| Collapses (API key field, move details, campaign list) | 280ms height `cubic-bezier(.2,.8,.2,1)` + 200ms fade |
+| Connect card select | 180ms | border/shadow |
+| Footer shake | 350ms | ±6px |
+| New row highlight | 2.4s | `#F3ECFC` → none |
 
 Transform only — the panel never fades. A re-render while open doesn't replay
-the entrance. Reduced motion → instant.
+the entrance. Reduced motion → panel, scrim and collapses go instant (the
+modal/menu/toast pop, shake and row highlight still play — fix before ship).
 
 **Removed from staging's panel:** the colour picker, per-tag colours, the
 "Only your team sees these" line under Identity, the Danger zone on General.
@@ -343,10 +401,16 @@ One modal, 600 wide, centred.
 | ↳ Direct (Meta) | "Sign in with Facebook" · "Needs admin access to your Meta Business account" |
 | ↳ 360dialog | "Connect with an API key" · "Needs an API key from your 360dialog account. Tars bills you." |
 | 360dialog key | picking 360dialog **slides the field open under the cards** (280ms height ease, no re-render). Label "API key" + right hint "360dialog · Account · API keys ↗". Placeholder "Paste the key from your 360dialog account". Under it: "Tars reads the number from the key. No 360dialog number yet? Create one first ↗" |
-| Footer | Cancel · **Continue with Facebook** (Meta) / **Check key** (360dialog — disabled until typed; "Checking…" spinner; error in red under the field) |
-| Connected | green card: ✓ "+44 7700 900123", "Verified name: Tars UK · 360dialog". **Name** ("Only your team sees this. Customers see the verified name.") and **Agent** ("Choose an agent (optional)"). Skip · **Done** |
+| Footer | Cancel · **Continue with Facebook** (Meta → straight to Connected in the prototype) / **Check key** (360dialog — disabled until typed, 45% opacity; Enter in the field = Check key; "Checking…" spinner, 900ms) |
+| Key error | under 8 characters → red "That key doesn't look right. It's usually 30+ characters." replaces the hint; field edge `#E5928A`, focus ring `#FDE3E0`. Key field is focused 180ms after picking 360dialog |
+| Connected | title "Number connected" / "Name it and pick who replies, so it’s ready to use." Green card: ✓ **+44 7700 900123** "is connected", "Verified name: Tars UK · {Meta / 360dialog}". **Name** (placeholder "e.g. Support UK", hint "Only your team sees this. Customers see the verified name.") and **Agent** — a select: "Choose an agent (optional)", then each agent, taken ones as "{agent} — moves from {number}"; hint "You can change both later." Skip · **Done** |
+| Done | blank name → "Support UK". A taken agent moves **without** the Move dialog (prototype shortcut — production should confirm). Toast "{name} connected" (+ " · {agent} replies on it"). Tab resets to All |
+| Skip | name = the phone number, no agent |
+| Close | ×, Cancel, Esc, backdrop → the list (or the empty state if there are no numbers) |
 
-The new number lands pinned at the top with **New** (§3).
+The new number lands pinned at the top with **New** — above the sort, still
+subject to tab and search. The badge stays for the session; the highlight only
+plays if the row renders within 3s.
 
 *Staging had:* two steps with a separate Continue, "Facebook sign-in isn't set
 up here" as the Meta card's description, hint text that wasn't a link, and no
@@ -370,27 +434,82 @@ CAMPAIGNS THAT WILL BE PAUSED
                                 Cancel   [ Remove number ]
 ```
 
-Confirm (solid `#C23A2C`) → toast "{name} removed" + **Undo** (6s, back in the
-same position). Last number removed → empty state.
+Every paused campaign is listed (no cap). Singular: "1 campaign sending from
+it will be paused". Confirm (solid `#C23A2C`) → toast "{name} removed" +
+**Undo** (6s, back in the same position; then "{name} restored"). Last number
+removed → empty state. Cancel, × and Esc go to the list (also when opened from
+the Connection tab).
 
 ### 7.3 Empty state
 Dashed card: chat icon on `#F1ECFB`, "Connect your first WhatsApp number",
 "Your agents reply to customers on it, and your campaigns send from it. It
-takes about 2–5 minutes.", **Connect number**, then three steps — Connect ·
-Assign an agent · Send campaigns.
+takes about 2–5 minutes.", **Connect number**, then three cards: **1 · Connect**
+"Through Meta directly or with a 360dialog API key." · **2 · Assign an agent**
+"The agent replies to every message on the number." · **3 · Send campaigns**
+"Create templates and send them to your audiences." The Sync line and the
+header Connect button are hidden here.
+
+### 7.4 Campaign page (placeholder)
+"‹ Back to {number}" → the panel. Title = campaign name + pill (Paused if the
+number can't send · Scheduled · Active), sub "{Type} campaign · sends from
+{name} ({phone})", **Edit**. Dashed card: megaphone, "Campaign page", "This is
+where the campaign's details and analytics will live. We'll design it in the
+Templates & Campaigns round." Unknown campaign → "Campaign not found."
+
+### 7.5 Toasts
+Dark `#1F1F24` bar, bottom-centre 72px up, 13px white, 8px radius. Green ✓
+(`#7FD8A2`); errors use ⚠ (`#F5A59B`). 2.6s, or 6s with an action button
+(**Undo**, `#C9B3EE` 600). One at a time.
+
+| Toast | When |
+|---|---|
+| Synced from Meta | Sync now (the line then reads "just now") |
+| Number copied · API key copied · Copied | copy actions |
+| Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
+| {agent} now replies on {name} · {agent} disconnected from {name} | agent change from the table |
+| {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |
+| {name} removed + Undo → {name} restored | Remove number |
+| {name} connected[ · {agent} replies on it] | Connect → Done/Skip |
+| Tag “{tag}” created | new tag |
+| ⚠ Name can't be empty | Save with an empty name |
+| Reconnected — sending resumed · Synced from Meta — number is registered and ready · Access refreshed for 60 days · 360dialog setup complete · Access refreshed | fix buttons |
 
 ---
 
 ## 8. Text and colour rules
 
-- **Black** (`#1F1F24`) only for titles, section headings and key values.
-  Labels and descriptions are grey (`#7A7A83`); campaign names and field values
-  dark grey (`#3B3B44`).
-- Poppins 400 / 500 / 600. Page title 20, panel title 18, headings 13, body
-  13, secondary 12, pills 11.5.
-- Controls: primary 36, toolbar 32, small buttons 28–30, inputs 36–40. Radius
-  8 (controls), 10–12 (cards), full (pills).
+- **Black** (`#1F1F24`) for titles and section headings; key values
+  `#2A2A31`. Labels and descriptions grey (`#7A7A83`); campaign names and field
+  values dark grey (`#3B3B44`).
+- Poppins 400 / 500 / 600 / 700 (700 only where text is `<b>`). Page title 20,
+  panel title 18, modal titles 16, headings 13, body 13, secondary 12, pills
+  11.5 (campaign-row pills 11).
+- Controls: primary 36, toolbar 32, small buttons 28–30, inputs 36–40.
+- Radius: buttons/inputs 8, small buttons and pager 7, cards 10–12, modals and
+  the empty card 14, pills full.
 - Helper text under fields `#8E8E96`.
+
+### 8.1 Hover and focus
+| Element | Hover |
+|---|---|
+| Table row | `#FBFAFA` |
+| Agent box | edge `#CFCDCD` |
+| Icon buttons | `#F3F2F2` |
+| Picker / menu option | `#F5F4F4` (tag option `#F5F2FB`; row-menu Remove `#FEF3F2`) |
+| Secondary button | `#FAF9F9`; primary `#52267F` |
+| Connect card | edge `#CFCDCD`; selected purple edge + ring, `#FCFAFF`, title purple, divider `#E6DCF5` |
+| Field hint links | purple, underlined |
+| Sidebar items | `#F5F4F4` |
+| Tabs, Filter/Sort triggers | none |
+
+Focus: inputs, selects, the tag field and rows-per-page get a purple edge + 3px
+`#EDE6FA` ring. **Gaps:** the search field and status pills have no visible
+focus; buttons use the browser default — add a visible ring before ship.
+
+### 8.2 Narrow windows
+Under 1100px the table scrolls sideways (min 760). Under 900px the Settings
+sidebar hides and the empty-state cards stack. Under 560px the connect cards
+stack.
 
 ---
 
@@ -408,7 +527,18 @@ Assign an agent · Send campaigns.
 
 Sample ids: `onb` can't send (access expired) · `test` can't send (Meta
 couldn't register) · `promo` action needed (expiring) · `coll` action needed
-(360dialog setup) · `sup` working · `sales` working, no agent.
+(360dialog setup) · `sup` working · `sales` working, no agent. `#/move` opened
+directly uses Promotions as the target.
+
+### 9.1 Prototype only — don't build
+- **State bar**: grid button bottom-left (55% until hover) → "STATES" · List ·
+  Empty · Detail · expired · Detail · verify · Connect · Move agent; remembers
+  open/closed.
+- **Not wired** (look right, do nothing): "Why did this happen?", "Contact
+  support", 360dialog "Open ↗", campaign "Edit", rows per page, pager (always
+  page 1), rail and sidebar links, "Toggle panel", "Collapse sidebar".
+- "Sync now" changes the time to "just now" until the next re-render.
+- Fake data: API key copies as `D360-` + last 8 of the phone number ID.
 
 ---
 
@@ -419,7 +549,7 @@ couldn't register) · `promo` action needed (expiring) · `coll` action needed
 | White on accent `#632E9B` (primary buttons) | 8.8 : 1 |
 | Accent on `#F1ECFB` (selected tab, avatars) | 7.6 : 1 |
 | Pills — Can't send / Action needed / Working | 5.8 / 6.3 / 5.3 : 1 |
-| Label grey `#62626C` on white | 6.0 : 1 |
+| Label grey `#62626C` on white / on page `#FCFCFC` | 6.0 / 5.9 : 1 |
 | Table header `#6E6E77` on `#F4F4F5` | 4.6 : 1 |
 | Alert titles — amber / red | 5.6 / 6.0 : 1 |
 | Alert buttons — amber / red text on white | 5.0 / 5.9 : 1 |
@@ -432,18 +562,30 @@ couldn't register) · `promo` action needed (expiring) · `coll` action needed
 | Alert text `#B98A4F` / `#CF7B72` | 2.9 : 1 | step toward the title colour (`#9A5208` / `#B42318`) |
 | Panel labels `#7A7A83` on white | 4.3 : 1 | `#6E6E77` |
 | Helper text `#8E8E96` | 3.3 : 1 | `#7A7A83` at ≥ 14px, or `#6E6E77` |
+| Tag hint / N/30 counter `#9A9AA2` | 2.8 : 1 | `#6E6E77` |
 
-- Every control is a real `<button>`, `<a>` or `<input>`; icon buttons have
-  `aria-label`. Tabs use `role="tab"`, menus `role="menu"`, the connect cards
-  `role="radio"`, alerts `role="status"`, remove `role="alertdialog"`.
-- Status tooltips and info open on keyboard focus too.
+- Buttons, links and inputs are real `<button>` / `<a>` / `<input>`; icon
+  buttons have `aria-label`. Status tabs use `role="tab"`, the row ⋯ menu
+  `role="menu"`, connect cards `role="radio"`, alerts `role="status"`, remove
+  `role="alertdialog"`.
+- Status tooltips open on keyboard focus too.
 - Esc closes menus, then the panel (blocked if unsaved).
-- Reduced motion: panel, collapses and shimmer go instant.
+- Reduced motion: panel, scrim and collapses go instant.
+
+**Gaps — fix in the build:**
+- Table rows are clickable `<div>`s — make the name a link/button so rows are
+  keyboard-reachable.
+- Filter/Sort popover and the agent picker have no menu/listbox role.
+- The panel is an `<aside>`: give it `role="dialog"`, move focus in, trap it,
+  return it on close. Panel tabs need `aria-selected`.
+- Visible focus ring on buttons, the search field and pills (§8.1).
 
 ---
 
 ## 11. Still open
 
+0. **Prototype shortcut:** choosing a taken agent in Connect → Done moves it
+   without the Move dialog. Production should confirm (same as §5).
 1. **Quality rating and daily limit.** Do Meta's and 360dialog's APIs give us
    both per number? If not, drop those two cards (keep Campaigns).
 2. **Campaigns per number.** Can we list audience, webhook *and* use-case

@@ -94,7 +94,7 @@ function closeDrawer(after) {
   const dr = $('.drawer');
   if (!dr || dr.classList.contains('closing')) { go(''); after && after(); return; }
   dr.classList.add('closing'); $('.scrim')?.classList.add('closing');
-  setTimeout(() => { go(numbers.length ? '' : 'empty'); after && after(); }, 130);
+  setTimeout(() => { go(numbers.length ? '' : 'empty'); after && after(); }, 140);
 }
 
 // ---------- Router ----------
@@ -328,7 +328,7 @@ function drawerHTML(n, tab) {
         <dt>Verified name</dt><dd>${n.verifiedName ? esc(n.verifiedName) : '<span class="muted">Not set yet — customers see the phone number</span>'}</dd>
         <dt>Business account</dt><dd>${n.waba}</dd>
         <dt>Phone number ID</dt><dd>${n.pnid}<button class="icon-btn" style="width:24px;height:24px" aria-label="Copy ID" data-copy="${n.pnid}">${I.copy}</button></dd>
-        <dt>${n.provider === 'Meta' ? 'Facebook access' : 'API key'}</dt><dd>${n.issue === 'expired' ? '<span class="pill cant">Expired</span>' : n.issue === 'expiring' ? '<span class="pill action">Expires in 3 days</span>' : '<span class="pill ok">Working</span>'}<button class="btn btn-secondary btn-sm" data-fix="${n.id}">${n.provider === 'Meta' ? 'Refresh access' : 'Update key'}</button></dd>
+        <dt>${n.provider === 'Meta' ? 'Facebook access' : 'API key'}</dt><dd>${({ expired: '<span class="pill cant">Expired</span>', verify: '<span class="pill cant">Not registered</span>', expiring: '<span class="pill action">Expires in 3 days</span>', setup: '<span class="pill action">Setup incomplete</span>' })[n.issue] || '<span class="pill ok">Working</span>'}<button class="btn btn-secondary btn-sm" data-fix="${n.id}">${n.provider === 'Meta' ? 'Refresh access' : 'Update key'}</button></dd>
       </dl>
     </section>
     ${n.provider === '360dialog' ? `<section class="section"><h3>360dialog</h3><div class="card"><div class="grow"><span style="font-weight:500">Manage connection on 360dialog</span><span class="small muted">Billing, display name and number settings live there.</span></div><button class="btn btn-secondary btn-sm">Open ↗</button></div></section>` : ''}
@@ -444,7 +444,7 @@ function moveHTML() {
         <span class="mv-summary-ic">${I.warn}</span>
         <div class="mv-summary-text">
           <span class="mv-summary-main"><b>${esc(fromN.alias)}</b> will be left without an agent</span>
-          <span class="mv-summary-sub">${camps.length ? `${camps.length} campaign${camps.length > 1 ? 's' : ''} send from it<span class="dotsep">·</span>` : ''}<button type="button" class="link-btn mv-toggle" data-act="mv-details" aria-expanded="${!!ui.mvDetails}" aria-controls="mvDetails">${ui.mvDetails ? 'Hide details' : 'Show details'}${I.chev}</button></span>
+          <span class="mv-summary-sub">${camps.length ? `${camps.length} campaign${camps.length > 1 ? 's send' : ' sends'} from it<span class="dotsep">·</span>` : ''}<button type="button" class="link-btn mv-toggle" data-act="mv-details" aria-expanded="${!!ui.mvDetails}" aria-controls="mvDetails">${ui.mvDetails ? 'Hide details' : 'Show details'}${I.chev}</button></span>
         </div>
       </div>`}
       <div class="collapse ${ui.mvDetails ? 'open' : ''}" id="mvDetails"><div class="collapse-inner"><div class="mv-details">
@@ -560,19 +560,7 @@ function openRepPicker(anchor) {
 }
 
 // ---------- Inline name edit ----------
-function endNameEdit(cancel) {
-  if (!ui.editName) return;
-  const n = currentNum();
-  if (cancel) n.alias = ui.nameBefore;
-  if (!n.alias.trim()) n.alias = ui.nameBefore;
-  ui.editName = false; refreshAll(); if (!cancel) flashSaved();
-}
-document.addEventListener('focusout', (e) => { if (e.target.id === 'alias') setTimeout(() => endNameEdit(false), 0); });
-document.addEventListener('keydown', (e) => {
-  if (e.target.id !== 'alias') return;
-  if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endNameEdit(true); }
-}, true);
+
 
 // ---------- Remove number ----------
 function removeHTML(n) {
@@ -629,7 +617,7 @@ function rowAction(act, n) {
     toast('Checking delivery…');
     setTimeout(() => {
       const st = statusOf(n);
-      if (st === 'cant') toast(`Delivery failing · ${ISSUES[n.issue].reason}`);
+      if (st === 'cant') toast(`Delivery failing · ${ISSUES[n.issue].reason}`, null, true);
       else toast(`Delivery OK · ${n.alias} can send messages`);
     }, 900);
   } else if (act === 'remove') go('remove/' + n.id);
@@ -675,11 +663,11 @@ function fillMenu(el) {
 
 // ---------- Toast ----------
 let toastT;
-function toast(msg, action) {
+function toast(msg, action, isError) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());
   const t = document.createElement('div');
-  t.className = 'toast';
-  t.innerHTML = I.check + '<span>' + esc(msg) + '</span>' + (action ? `<button class="toast-btn">${esc(action.label)}</button>` : '');
+  t.className = 'toast' + (isError ? ' toast-error' : '');
+  t.innerHTML = (isError ? I.warn : I.check) + '<span>' + esc(msg) + '</span>' + (action ? `<button class="toast-btn">${esc(action.label)}</button>` : '');
   if (action) t.querySelector('.toast-btn').addEventListener('click', (e) => { e.stopPropagation(); t.remove(); action.run(); });
   document.body.appendChild(t);
   clearTimeout(toastT);
@@ -769,7 +757,7 @@ document.addEventListener('click', (e) => {
       break;
     case 'save': {
       const n = currentNum(); const d = ui.draft;
-      if (!d.alias.trim()) { toast('Name can\'t be empty'); break; }
+      if (!d.alias.trim()) { toast('Name can\'t be empty', null, true); break; }
       n.alias = d.alias.trim(); n.labels = [...d.labels]; ui.warnUnsaved = false;
       const holder = d.agent ? byAgent(d.agent) : null;
       if (d.agent !== n.agent && holder && holder !== n) {
@@ -793,7 +781,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
-    case 'close-bg': if (e.target === t) { if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(''); } break;
+    case 'close-bg': if (e.target === t) { if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
     case 'back1': go('connect/1'); break;
     case 'check-key': {
@@ -808,7 +796,7 @@ document.addEventListener('click', (e) => {
       const alias = d.act === 'finish' ? ($('#newalias')?.value.trim() || 'Support UK') : '+44 7700 900123';
       const agent = d.act === 'finish' ? $('#newagent')?.value || null : null;
       if (agent) { const prev = byAgent(agent); if (prev) prev.agent = null; }
-      numbers.push({ createdAt: Date.now(), id: 'n' + Date.now(), alias, phone: '+44 7700 900123', provider: '360dialog', color: '#3B82F6', labels: [], agent, issue: null, quality: 'High', limit: 1000, verifiedName: 'Tars UK', pnid: '116064119799999', waba: '—', camps: [] });
+      numbers.push({ createdAt: Date.now(), id: 'n' + Date.now(), alias, phone: '+44 7700 900123', provider: ui.choice === 'meta' ? 'Meta' : '360dialog', color: '#3B82F6', labels: [], agent, issue: null, quality: 'High', limit: 1000, verifiedName: 'Tars UK', pnid: '116064119799999', waba: '—', camps: [] });
       ui.filter = 'all'; go(''); toast(`${alias} connected${agent ? ` · ${agent} replies on it` : ''}`);
       break;
     }
@@ -877,7 +865,7 @@ document.addEventListener('keydown', (e) => {
     else if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); }
     else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); }
     else if (route().name === 'number') { ui.draft = null; closeDrawer(); }
-    else if (route().name !== 'list' && route().name !== 'empty') { ui.draft = null; go(''); }
+    else if (route().name !== 'list' && route().name !== 'empty') { ui.draft = null; go(numbers.length ? '' : 'empty'); }
   }
   if (e.key === 'Enter' && e.target.id === 'apikey') $('[data-act="check-key"]').click();
 });

@@ -899,3 +899,7 @@ a.alert-link { display: inline-flex; }
 .scrim { animation-duration: .16s; }
 #overlay .drawer.closing, .drawer.closing { animation-duration: .14s; }
 #overlay .scrim.closing, .scrim.closing { animation-duration: .14s; }
+
+/* handoff fixes */
+.alert-link { opacity: 1; }
+.toast.toast-error svg { color: #F5A59B; }

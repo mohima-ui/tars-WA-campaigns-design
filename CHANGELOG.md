@@ -3,6 +3,27 @@
 Design changes for engineering. Newest first. Each entry says what changed
 against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
+## 2026-12-03 — WhatsApp Settings: handoff audited against the prototype
+
+### Fixed in the prototype
+
+1. Move summary grammar: "1 campaign sends from it". → HANDOFF §5
+2. Panel close waits for the full 140ms slide-out. → §6.8
+3. Connection tab access pill covers every issue (Not registered, Setup
+   incomplete). → §6.7
+4. Connecting via Meta now creates a Meta number. → §7.1
+5. Esc in the Name field closes / warns like everywhere else. → §6.5
+6. Error toasts (Delivery failing, Name can't be empty) use ⚠, not ✓. → §7.5
+7. Alert links at full opacity — amber link now passes AA. → §6.2
+8. Closing a dialog with no numbers left returns to the empty state. → §7.1
+
+### Added to HANDOFF
+
+Toast catalogue (§7.5), campaign placeholder page (§7.4), hover/focus
+(§8.1), narrow windows (§8.2), prototype-only list (§9.1), full motion table
+(§6.8), exact filter/sort/tag/connect/remove copy and edge cases, and the
+accessibility gaps to fix in the build (§10).
+
 ## 2026-12-03 — WhatsApp Settings: first handoff
 
 ### Changed from staging
