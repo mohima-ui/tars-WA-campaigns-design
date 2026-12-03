@@ -3,6 +3,21 @@
 Design changes for engineering. Newest first. Each entry says what changed
 against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
+## 2026-12-03 — WhatsApp Settings: agent changes always confirm
+
+### Changed in the design
+
+1. **Changing an agent never happens silently**, in the panel or the table.
+   Replacing an agent → *Change agent* confirmation; Disconnect → warning;
+   an agent on another number → *Move agent* right away. Only assigning to a
+   number with no agent applies at once. All with Undo. → HANDOFF §4, §4.1
+2. **Agent is no longer part of the panel's Save** — Save covers Name and Tags.
+   → §6.5
+
+### Fixed in the prototype
+
+3. Removing a tag with × works again (broken by the code cleanup). → §6.6
+
 ## 2026-12-03 — WhatsApp Settings: second check against the prototype
 
 ### Fixed in the prototype

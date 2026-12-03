@@ -100,7 +100,7 @@ Same structure as staging: **Number · Agent · Status · ⋯**. White card, 1px
 | Header row | 10×16 padding (39 tall), `#F4F4F5`, top corners rounded to the card (11px), 12px medium `#6E6E77`. "Status" centred |
 | Row | 14×16 padding (70 tall with the two-line number cell), 1px `#F1F0F0` between. Hover `#FBFAFA`. **Click anywhere opens the panel** |
 | Number cell | Name 13px medium (truncates) + tag chips (11px, 1px `#E3E2E2`, 5px radius). Line 2, 12px `#6B6B74`: `phone · provider · N campaigns` / "No campaigns" |
-| Agent cell | dropdown-style box, 32 tall, 8px radius, 1px `#E3E2E2` (hover `#CFCDCD`): initial tile (20, `#F1ECFB`, purple 10.5px/600, 5px radius) + name + ⇅. **No agent:** dashed `#C9B8EC` (no hover change), `#FBF9FF` fill, purple "+ Assign agent". Click → picker (§4), **applies at once** |
+| Agent cell | dropdown-style box, 32 tall, 8px radius, 1px `#E3E2E2` (hover `#CFCDCD`): initial tile (20, `#F1ECFB`, purple 10.5px/600, 5px radius) + name + ⇅. **No agent:** dashed `#C9B8EC` (no hover change), `#FBF9FF` fill, purple "+ Assign agent". Click → picker (§4) |
 | Status cell | the pill only, centred. Hover/focus → tooltip (§3.2) |
 | ⋯ | 32×32 icon button → row menu (§3.4) |
 | Footer | "Showing 1–N of N" · "Rows per page [50]" (custom select, 30 tall) · ‹ 1 › (28) |
@@ -186,12 +186,50 @@ Popover 280 wide, search field at the top ("Search agents").
   moves off it.
   Clicking CURRENT just closes. Opens 6px under the box, kept inside the
   window; 120ms pop.
-- From the **table** a pick applies at once — toast "{agent} now replies on
-  {name}"; **Disconnect agent** applies at once with no confirm — toast
-  "{agent} disconnected from {name}"; an agent on another number opens Move
-  agent (§5).
-- From the **panel** every pick — including *On another number* and
-  *Disconnect* — only changes the draft; Move agent appears at Save (§6.5).
+Same rule in the **table** and the **panel** — an agent change never happens
+silently:
+
+| Pick | What happens |
+|---|---|
+| An available agent, number has **no** agent | applies at once — toast "{agent} now replies on {name}" + **Undo** (nothing is lost) |
+| An available agent, number **has** an agent | **Change agent** confirmation (§4.1) |
+| **Disconnect agent** | **Disconnect** warning (§4.1) |
+| An agent **on another number** | **Move agent** (§5) |
+
+Confirmed changes apply immediately with **Undo** (6s) and return to where you
+were (panel or list). Agent is **not** part of the panel's draft — Save covers
+Name and Tags only (§6.5).
+
+### 4.1 Change agent / Disconnect agent
+460 wide, same frame as Move and Remove. Route `#/agent`.
+
+```
+Change agent on Support IN?                              ×
++91 87921 49773 · via 360dialog
+
+WHAT CHANGES
+ • Support Bot stops replying on Support IN
+ • FAQ Bot starts replying on Support IN
+ • Replies to its 3 campaigns go to FAQ Bot        (if it has campaigns)
+
+                                   Cancel   [ Change agent ]
+```
+
+```
+Disconnect Support Bot?                                  ×
++91 87921 49773 · via 360dialog
+
+WHAT CHANGES
+ • Support Bot stops replying on Support IN
+ • Support IN won't reach any agent until you connect one     (grey)
+ • Replies to its 3 campaigns won't be answered     (if it has campaigns)
+
+                               Cancel   [ Disconnect agent ]   (solid red #C23A2C)
+```
+
+Confirm → toast "{new} now replies on {name}" / "{agent} disconnected from
+{name}" + **Undo** → "Change undone". Cancel, ×, Esc, backdrop → back where you
+came from, nothing changed.
 
 ---
 
@@ -223,7 +261,7 @@ An agent can only reply on one number at a time.
 | ↳ Affected campaigns | "{name} · {type}" (type grey), max 3, then "+N more" |
 | Replacement picked | the summary turns green `#E8F6EE`: ✓ "**{rep}** will reply on {old}" · Change · Remove · Show details. The "won't reach" line goes. If {rep} is the agent freed from {new}, its line becomes "{rep} moves from {new} to {old}"; if it's an available agent, a line "{rep} starts replying on {old}" is added. **Remove** goes back to no replacement |
 | Confirm | "Move agent" → toast "{agent} moved to {new}" (+ " · {rep} now on {old}" with a replacement) + **Undo** (6s) — restores every assignment; then toast "Move undone" |
-| Close | ×, Cancel, Esc, backdrop → back to the panel if it was opened from Save, otherwise to the list |
+| Close | ×, Cancel, Esc, backdrop → back to the panel if it was opened there, otherwise to the list. Confirm also returns there |
 
 "Affected campaigns" = campaigns **sending from the number being left** —
 replies arrive on the sending number, and it won't have an agent.
@@ -283,7 +321,7 @@ Heading "Setup" 13px semibold. Rows: label 110 wide (`#7A7A83`) + control.
 
 | Row | Control |
 |---|---|
-| Agent | the table's dropdown box (36 tall) → picker (§4) |
+| Agent | the table's dropdown box (36 tall) → picker (§4). Changes confirm and apply on their own — not part of Save |
 | Name | text input, 36 tall, max 30, placeholder "e.g. Support IN". "N/30" shows inside the field **only while focused** |
 | Tags | tag field (§6.6). Under it, right-aligned 11px: "N of 5" / "Max 5 tags" |
 
@@ -313,7 +351,7 @@ No divider lines between Setup and Activity — spacing only.
 
 ### 6.5 Save — manual, as on staging
 
-Agent, Name and Tags are a **draft** until saved. Footer, sticky at the bottom,
+Name and Tags are a **draft** until saved (Agent confirms on its own, §4). Footer, sticky at the bottom,
 1px top edge: `[state]  Discard  [Save changes]`.
 
 | When | State text | Buttons |
@@ -329,17 +367,13 @@ Agent, Name and Tags are a **draft** until saved. Footer, sticky at the bottom,
   300ms after 2.5s.
 - Name is trimmed on save; empty name → error toast "Name can't be empty",
   nothing saved.
-- Saved agent is on another number → Name and Tags are saved **at once**
-  (no Saving… step), then **Move agent** opens for the agent. Confirm → back to
-  the panel with "✓ All changes saved"; Cancel → back to the panel, agent
-  unchanged.
 - Switching tabs (or any navigation) clears "✓ All changes saved" at once.
 - The draft is kept per number until ×/scrim/Esc (guarded), Discard or Save.
   Switching tabs keeps it; leaving another way (Remove, a campaign link, the
   URL) isn't guarded, and coming back to the number shows the draft again with
   "Unsaved changes". Enter in Name leaves the field.
 
-*Staging had:* Agent applied instantly ("Changes apply right away") while Name
+*Staging had:* Agent applied instantly and **silently** ("Changes apply right away") while Name
 and Tags waited for Save, and "All changes saved" showed next to an active
 Discard.
 
@@ -486,7 +520,7 @@ One at a time.
 | Synced from Meta | Sync now (the line then reads "just now") |
 | Number copied · API key copied · Copied | copy actions |
 | Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
-| {agent} now replies on {name} · {agent} disconnected from {name} | agent change from the table |
+| {agent} now replies on {name} · {agent} disconnected from {name} + Undo → Change undone | agent change (§4) |
 | {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |
 | {name} removed + Undo → {name} restored | Remove number |
 | {name} connected[ · {agent} replies on it] | Connect → Done/Skip |
@@ -544,6 +578,7 @@ stack.
 | `#/empty` | Empty state |
 | `#/number/:id` · `…/connection` | Panel — Overview · Connection |
 | `#/connect/1` · `#/connect/3` | Connect — choose · connected |
+| `#/agent` | Change / disconnect agent confirmation |
 | `#/move` | Move agent |
 | `#/remove/:id` | Remove number |
 | `#/campaign/:slug/:numberId` | Campaign page placeholder |
@@ -628,6 +663,7 @@ app.js
   openMenu()      Filter / Sort; openRowMenu() + rowAction() the ⋯ menu
   openPicker()    agent picker (draft mode inside the panel)
   moveHTML()      move agent; case 'do-move'
+  agentChangeHTML()  change / disconnect confirmation; case 'do-agent'
   drawerHTML()    the panel — alert, Setup, Activity, Connection
   draftOf()       manual save: isDirty(), footHTML(), case 'save'
   tagOptions()    tag field: addTag(), keys

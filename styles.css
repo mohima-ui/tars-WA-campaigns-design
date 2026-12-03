@@ -727,3 +727,5 @@ a.alert-link { display: inline-flex; }
 @keyframes toastIn { from { transform: translate(-50%, 8px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 .toast { animation: toastIn .15s ease-out; }
 a.btn { text-decoration: none; }
+
+.wc-muted { color: var(--muted); }

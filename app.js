@@ -70,7 +70,7 @@ const reasonOf = (n) => (n.issue ? ISSUES[n.issue].reason : n.agent ? '' : 'Read
 // ---------- Manual save (draft of Name + Tags) ----------
 function draftOf(n) { return ui.draft && ui.draft.id === n.id ? ui.draft : { id: n.id, alias: n.alias, labels: [...n.labels], agent: n.agent }; }
 function ensureDraft(n) { if (!ui.draft || ui.draft.id !== n.id) ui.draft = { id: n.id, alias: n.alias, labels: [...n.labels], agent: n.agent }; return ui.draft; }
-function isDirty(n) { const d = ui.draft; if (!n || !d || d.id !== n.id) return false; return d.alias !== n.alias || d.labels.join('|') !== n.labels.join('|') || d.agent !== n.agent; }
+function isDirty(n) { const d = ui.draft; if (!n || !d || d.id !== n.id) return false; return d.alias !== n.alias || d.labels.join('|') !== n.labels.join('|'); }
 function footHTML(n) {
   const dirty = isDirty(n);
   const msg = dirty ? (ui.warnUnsaved ? 'Save or discard your changes first' : 'Unsaved changes') : (ui.justSaved ? 'All changes saved' : '');
@@ -237,6 +237,10 @@ function renderOverlay() {
   } else if (r.name === 'connect') {
     ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm" role="dialog" aria-modal="true">${connectHTML(+r.a === 3 ? 3 : 1)}</div></div>`;
     const inp = $('#apikey'); if (inp && (r.a !== '1' || ui.choice === '360')) inp.focus({ preventScroll: true });
+  } else if (r.name === 'agent') {
+    const c = ui.agentCtx; const n = c && numbers.find((x) => x.id === c.num);
+    if (!n || !n.agent) { ov.innerHTML = ''; return; }
+    ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm mv-modal" role="alertdialog" aria-modal="true" aria-labelledby="agTitle">${agentChangeHTML(n, c.to)}</div></div>`;
   } else if (r.name === 'remove') {
     const n = numbers.find((x) => x.id === r.a);
     if (!n) { ov.innerHTML = ''; return; }
@@ -277,8 +281,8 @@ function drawerHTML(n, tab) {
       <div class="grp-head"><h3>Setup</h3></div>
       <div class="grp-row">
         <span class="grp-label">Agent</span>
-        <button class="agent-select ${dr.agent ? '' : 'is-empty'}" data-pick="${n.id}" aria-haspopup="true">
-          ${dr.agent ? `<span class="agent-av">${dr.agent[0]}</span><span class="agent-name">${esc(dr.agent)}</span>` : `<span class="agent-name">${I.plus}Assign agent</span>`}
+        <button class="agent-select ${n.agent ? '' : 'is-empty'}" data-pick="${n.id}" aria-haspopup="true">
+          ${n.agent ? `<span class="agent-av">${n.agent[0]}</span><span class="agent-name">${esc(n.agent)}</span>` : `<span class="agent-name">${I.plus}Assign agent</span>`}
           ${I.updown}
         </button>
       </div>
@@ -444,10 +448,8 @@ function moveHTML() {
 function openPicker(numId, anchor) {
   closePicker();
   const real = numbers.find((x) => x.id === numId);
-  const draftMode = !!anchor.closest('.drawer');
-  const n = draftMode ? { ...real, agent: draftOf(real).agent } : real;
-  const dm = draftMode ? ' data-draft="1"' : '';
-  const free = AGENTS.filter((a) => (!byAgent(a) || (draftMode && byAgent(a) === real)) && a !== n.agent);
+  const n = real;
+  const free = AGENTS.filter((a) => !byAgent(a) && a !== n.agent);
   const elsewhere = AGENTS.filter((a) => byAgent(a) && byAgent(a).id !== numId && a !== n.agent);
   const el = document.createElement('div');
   el.className = 'picker';
@@ -455,9 +457,9 @@ function openPicker(numId, anchor) {
     <label class="search">${I.search}<input id="pq" placeholder="Search agents" aria-label="Search agents"></label>
     <div id="plist">
       ${n.agent ? `<div class="picker-label">CURRENT</div><button class="picker-opt" data-close-picker><span class="agent-av">${n.agent[0]}</span><span class="grow">${esc(n.agent)}</span>${I.check.replace('<svg', '<svg width="15" height="15" style="color:var(--primary);stroke-width:2.4"')}</button>` : ''}
-      ${free.length ? `<div class="picker-label">AVAILABLE</div>${free.map((a) => `<button class="picker-opt" data-assign="${a}" data-num="${numId}"${dm}><span class="agent-av">${a[0]}</span><span class="grow">${a}</span></button>`).join('')}` : ''}
-      ${elsewhere.length ? `<div class="picker-label">ON ANOTHER NUMBER</div>${elsewhere.map((a) => `<button class="picker-opt" data-move="${a}" data-num="${numId}"${dm}><span class="agent-av">${a[0]}</span><span class="grow">${a}<span class="small">Moves from ${esc(byAgent(a).alias)}</span></span></button>`).join('')}` : ''}
-      ${n.agent ? `<div class="picker-sep"></div><button class="picker-opt danger-opt" data-unassign="${numId}"${dm}>Disconnect agent</button>` : ''}
+      ${free.length ? `<div class="picker-label">AVAILABLE</div>${free.map((a) => `<button class="picker-opt" data-assign="${a}" data-num="${numId}"><span class="agent-av">${a[0]}</span><span class="grow">${a}</span></button>`).join('')}` : ''}
+      ${elsewhere.length ? `<div class="picker-label">ON ANOTHER NUMBER</div>${elsewhere.map((a) => `<button class="picker-opt" data-move="${a}" data-num="${numId}"><span class="agent-av">${a[0]}</span><span class="grow">${a}<span class="small">Moves from ${esc(byAgent(a).alias)}</span></span></button>`).join('')}` : ''}
+      ${n.agent ? `<div class="picker-sep"></div><button class="picker-opt danger-opt" data-unassign="${numId}">Disconnect agent</button>` : ''}
     </div>`;
   document.body.appendChild(el);
   const r = anchor.getBoundingClientRect();
@@ -541,6 +543,24 @@ function openRepPicker(anchor) {
 // ---------- Name field: Enter leaves the field ----------
 document.addEventListener('keydown', (e) => { if (e.target.id === 'alias' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 
+
+// ---------- Change / disconnect agent ----------
+function agentChangeHTML(n, to) {
+  const camps = n.camps.length;
+  const changes = to
+    ? [`${esc(n.agent)} stops replying on ${esc(n.alias)}`, `${esc(to)} starts replying on ${esc(n.alias)}`, ...(camps ? [`Replies to its ${camps} campaign${camps > 1 ? 's' : ''} go to ${esc(to)}`] : [])]
+    : [`${esc(n.agent)} stops replying on ${esc(n.alias)}`, `<span class="wc-muted">${esc(n.alias)} won't reach any agent until you connect one</span>`, ...(camps ? [`Replies to its ${camps} campaign${camps > 1 ? 's' : ''} won't be answered`] : [])];
+  return `<div class="cm-head"><div><h2 id="agTitle">${to ? `Change agent on ${esc(n.alias)}?` : `Disconnect ${esc(n.agent)}?`}</h2><p>${n.phone} · via ${n.provider}</p></div><button class="icon-btn" aria-label="Close" data-act="close">${I.x}</button></div>
+    <div class="cm-body">
+      <div class="wc">
+        <div class="wc-title">What changes</div>
+        <ul class="wc-list">${changes.map((t) => `<li><span>${t}</span></li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="cm-foot"><button class="btn btn-ghost" data-act="close">Cancel</button>${to
+      ? `<button class="btn btn-primary" data-act="do-agent">Change agent</button>`
+      : `<button class="btn btn-danger-solid" data-act="do-agent">Disconnect agent</button>`}</div>`;
+}
 
 // ---------- Remove number ----------
 function removeHTML(n) {
@@ -700,20 +720,31 @@ document.addEventListener('click', (e) => {
   if (d.clearfilters !== undefined) { ui.labels = []; ui.provider = ''; ui.agentF = ''; closePicker(); renderPage(); return; }
   if (d.sortopt) { ui.sort = d.sortopt; closePicker(); renderPage(); return; }
   if (d.pick) { e.stopPropagation(); openPicker(d.pick, t); return; }
-  if (d.draft && (d.assign || d.move || d.unassign)) {
-    const n = currentNum(); const dd = ensureDraft(n);
-    dd.agent = d.assign || d.move || null; ui.warnUnsaved = false;
-    closePicker(); refreshAll(); return;
+  if (d.assign || d.move || d.unassign) {
+    const n = numbers.find((x) => x.id === (d.num || d.unassign));
+    const ret = route().name === 'number' ? location.hash.slice(2) : '';
+    closePicker();
+    if (d.move) {                                   // agent is on another number → Move agent
+      ui.mvDetails = false; ui.moveReturn = ret || null;
+      ui.moveCtx = { agent: d.move, to: n.id, replacement: null };
+      if (route().name === 'move') renderOverlay(); else go('move');
+      return;
+    }
+    if (d.assign && !n.agent) {                     // empty number → nothing lost, apply with Undo
+      n.agent = d.assign; refreshAll();
+      toast(`${d.assign} now replies on ${n.alias}`, { label: 'Undo', run: () => { n.agent = null; refreshAll(); toast('Change undone'); } });
+      return;
+    }
+    // replacing or disconnecting an agent → confirm first
+    ui.agentCtx = { num: n.id, to: d.assign || null, ret };
+    go('agent');
+    return;
   }
-  if (d.assign) {
-    const n = numbers.find((x) => x.id === d.num); n.agent = d.assign; closePicker(); refreshAll(); toast(`${d.assign} now replies on ${n.alias}`); return;
-  }
-  if (d.move) { closePicker(); ui.mvDetails = false; ui.moveCtx = { agent: d.move, to: d.num, replacement: null }; if (route().name === 'move') renderOverlay(); else go('move'); return; }
-  if (d.unassign) { const n = numbers.find((x) => x.id === d.unassign); const a = n.agent; n.agent = null; closePicker(); refreshAll(); toast(`${a} disconnected from ${n.alias}`); return; }
   if (d.closePicker !== undefined) { closePicker(); return; }
   if (d.filter) { ui.filter = d.filter; renderPage(); return; }
   if (d.tab) { go(`number/${r.a}${d.tab === 'connection' ? '/connection' : ''}`); return; }
   if (d.copy) { navigator.clipboard?.writeText(d.copy); toast('Copied'); return; }
+  if (d.unlabel) { const dd = ensureDraft(currentNum()); dd.labels = dd.labels.filter((l) => l !== d.unlabel); refreshAll(); return; }
   if (d.fix) {
     const n = numbers.find((x) => x.id === d.fix);
     const msg = { expired: 'Reconnected — sending resumed', verify: 'Synced from Meta — number is registered and ready', expiring: 'Access refreshed for 60 days', setup: '360dialog setup complete' }[n.issue] || 'Access refreshed';
@@ -725,6 +756,7 @@ document.addEventListener('click', (e) => {
   switch (d.act) {
     case 'connect': ui.keyError = ''; ui.choice = 'meta'; ui.keyVal = ''; go('connect/1'); break;
     case 'close':
+      if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); break; }
       if (route().name === 'move' && ui.moveReturn) { const back = ui.moveReturn; ui.moveReturn = null; ui.moveCtx = null; go(back); break; }
       if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); break; }
       ui.draft = null; ui.warnUnsaved = false;
@@ -733,19 +765,12 @@ document.addEventListener('click', (e) => {
     case 'save': {
       const n = currentNum(); const d = ui.draft;
       if (!d.alias.trim()) { toast('Name can\'t be empty', null, true); break; }
-      n.alias = d.alias.trim(); n.labels = [...d.labels]; ui.warnUnsaved = false;
-      const holder = d.agent ? byAgent(d.agent) : null;
-      if (d.agent !== n.agent && holder && holder !== n) {
-        // agent lives on another number → confirm the move first
-        ui.draft = null; ui.mvDetails = false; ui.moveReturn = 'number/' + n.id;
-        ui.moveCtx = { agent: d.agent, to: n.id, replacement: null };
-        go('move'); break;
-      }
+      ui.warnUnsaved = false;
       // Saving… → ✓ All changes saved (fades after a moment); panel stays open
       const btn = t; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Saving…';
       $('[data-act="discard"]').disabled = true;
       setTimeout(() => {
-        n.agent = d.agent; ui.draft = null; ui.justSaved = true;
+        n.alias = d.alias.trim(); n.labels = [...d.labels]; ui.draft = null; ui.justSaved = true;
         refreshAll();
         clearTimeout(window.__savedT);
         window.__savedT = setTimeout(() => {
@@ -756,7 +781,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
-    case 'close-bg': if (e.target === t) { if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
+    case 'close-bg': if (e.target === t) { if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
     case 'check-key': {
       const v = ($('#apikey')?.value || '').trim();
@@ -775,6 +800,12 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'clear-filters': ui.query = ''; ui.labels = []; ui.provider = ''; ui.agentF = ''; ui.filter = 'all'; renderPage(); break;
+    case 'do-agent': {
+      const c = ui.agentCtx; const n = numbers.find((x) => x.id === c.num); const prev = n.agent;
+      n.agent = c.to; ui.agentCtx = null; go(c.ret);
+      toast(c.to ? `${c.to} now replies on ${n.alias}` : `${prev} disconnected from ${n.alias}`, { label: 'Undo', run: () => { n.agent = prev; refreshAll(); toast('Change undone'); } });
+      break;
+    }
     case 'do-remove': {
       const id = t.dataset.id; const idx = numbers.findIndex((x) => x.id === id); const removed = numbers[idx];
       numbers.splice(idx, 1);
@@ -803,7 +834,6 @@ document.addEventListener('click', (e) => {
       if (repHolder && repHolder !== toN) repHolder.agent = null;
       fromN.agent = replacement || null; toN.agent = agent;
       ui.moveCtx = null; const back = ui.moveReturn || ''; ui.moveReturn = null; go(back);
-      if (back) setTimeout(() => { ui.justSaved = true; updateFoot(); clearTimeout(window.__savedT); window.__savedT = setTimeout(() => { ui.justSaved = false; const st = $('#dfoot .df-state'); if (st) { st.classList.add('fade'); setTimeout(updateFoot, 300); } }, 2500); }, 0);
       toast(`${agent} moved to ${toN.alias}${replacement ? ` · ${replacement} now on ${fromN.alias}` : ''}`, { label: 'Undo', run: () => { toN.agent = prevTo; fromN.agent = agent; if (repHolder && repHolder !== toN) repHolder.agent = replacement; refreshAll(); toast('Move undone'); } });
       break;
     }
@@ -826,6 +856,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (document.querySelector('.picker')) closePicker();
     else if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); }
+    else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); }
     else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); }
     else if (route().name === 'number') { ui.draft = null; closeDrawer(); }
     else if (route().name !== 'list' && route().name !== 'empty') { ui.draft = null; go(numbers.length ? '' : 'empty'); }
