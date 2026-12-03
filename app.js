@@ -321,7 +321,7 @@ function drawerHTML(n, tab) {
         <dt>${n.provider === 'Meta' ? 'Facebook access' : 'API key'}</dt><dd>${({ expired: '<span class="pill cant">Expired</span>', verify: '<span class="pill cant">Not registered</span>', expiring: '<span class="pill action">Expires in 3 days</span>', setup: '<span class="pill action">Setup incomplete</span>' })[n.issue] || '<span class="pill ok">Working</span>'}<button class="btn btn-secondary btn-sm" data-fix="${n.id}">${n.provider === 'Meta' ? 'Refresh access' : 'Update key'}</button></dd>
       </dl>
     </section>
-    ${n.provider === '360dialog' ? `<section class="section"><h3>360dialog</h3><div class="card"><div class="grow"><span style="font-weight:500">Manage connection on 360dialog</span><span class="small muted">Billing, display name and number settings live there.</span></div><button class="btn btn-secondary btn-sm">Open ↗</button></div></section>` : ''}
+    ${n.provider === '360dialog' ? `<section class="section"><h3>360dialog</h3><div class="card"><div class="grow"><span style="font-weight:500">Manage connection on 360dialog</span><span class="small muted">Billing, display name and number settings live there.</span></div><a class="btn btn-secondary btn-sm" href="https://hub.360dialog.com" target="_blank" rel="noopener">Open ↗</a></div></section>` : ''}
     <section class="danger section"><h3>Remove number</h3>
       <span class="muted" style="line-height:1.5">Disconnects ${n.agent ? esc(n.agent) : 'any agent'}${n.camps.length ? ` and pauses <b>${n.camps.length} campaign${n.camps.length > 1 ? 's' : ''}</b>` : ''}. Approved templates stay in Meta.</span>
       <button class="btn btn-danger btn-sm" style="align-self:flex-start" data-remove="${n.id}">Remove number</button>
@@ -538,7 +538,8 @@ function openRepPicker(anchor) {
   el.style.left = Math.min(r.left, window.innerWidth - 292) + 'px';
 }
 
-// ---------- Inline name edit ----------
+// ---------- Name field: Enter leaves the field ----------
+document.addEventListener('keydown', (e) => { if (e.target.id === 'alias' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 
 
 // ---------- Remove number ----------
@@ -623,7 +624,7 @@ function fillMenu(el) {
     el.innerHTML = `<div class="picker-label">SORT BY</div>${Object.entries(SORTS).map(([k, l]) => `<button class="picker-opt" data-sortopt="${k}" role="menuitemradio" aria-checked="${ui.sort === k}">${radio(ui.sort === k)}<span class="grow">${l}${k === 'status' ? '<span class="small">Most urgent first, grouped</span>' : ''}</span></button>`).join('')}`;
     return;
   }
-  const labels = [...new Set([...numbers.flatMap((n) => n.labels), ...WORKSPACE_LABELS])].sort();
+  const labels = [...new Set([...numbers.flatMap((n) => n.labels), ...WORKSPACE_LABELS])].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   const cnt = (f) => numbers.filter(f).length;
   const provs = [['', 'Any'], ['Meta', 'Meta'], ['360dialog', '360dialog']];
   const agents = [['', 'Any'], ['yes', 'Has an agent'], ['no', 'No agent']];
@@ -667,6 +668,7 @@ const refreshAll = () => { renderPage(); renderOverlay(); };
 // ---------- Events ----------
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a, [data-open], [data-act]');
+  if (t && t.tagName === 'A' && t.getAttribute('href') === '#') { e.preventDefault(); }
   if (!e.target.closest('.picker') && !e.target.closest('[data-pick]') && !e.target.closest('[data-menu]') && !e.target.closest('[data-pickrep]') && !e.target.closest('[data-rowmenu]')) closePicker();
   if (!t) return;
   if (t.hasAttribute('data-stop') && t.tagName === 'A') { e.preventDefault(); }
@@ -800,7 +802,8 @@ document.addEventListener('click', (e) => {
       const prevTo = toN.agent; const repHolder = replacement ? byAgent(replacement) : null;
       if (repHolder && repHolder !== toN) repHolder.agent = null;
       fromN.agent = replacement || null; toN.agent = agent;
-      ui.moveCtx = null; const back = ui.moveReturn || ''; ui.moveReturn = null; if (back) ui.justSaved = true; go(back);
+      ui.moveCtx = null; const back = ui.moveReturn || ''; ui.moveReturn = null; go(back);
+      if (back) setTimeout(() => { ui.justSaved = true; updateFoot(); clearTimeout(window.__savedT); window.__savedT = setTimeout(() => { ui.justSaved = false; const st = $('#dfoot .df-state'); if (st) { st.classList.add('fade'); setTimeout(updateFoot, 300); } }, 2500); }, 0);
       toast(`${agent} moved to ${toN.alias}${replacement ? ` · ${replacement} now on ${fromN.alias}` : ''}`, { label: 'Undo', run: () => { toN.agent = prevTo; fromN.agent = agent; if (repHolder && repHolder !== toN) repHolder.agent = replacement; refreshAll(); toast('Move undone'); } });
       break;
     }

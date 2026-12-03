@@ -3,6 +3,24 @@
 Design changes for engineering. Newest first. Each entry says what changed
 against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
+## 2026-12-03 — WhatsApp Settings: second check against the prototype
+
+### Fixed in the prototype
+
+1. After Save → Move agent → confirm, the panel now shows "✓ All changes
+   saved". → HANDOFF §6.5
+2. Enter in the Name field leaves the field. → §6.5
+3. 360dialog **Open ↗** opens the 360dialog Hub in a new tab. → §6.7
+4. Toasts no longer slide sideways while they appear. → §7.5
+5. Filter → Tags is A–Z regardless of capitals. → §3.3
+6. Placeholder rail/sidebar links no longer close the panel. → §9.1
+
+### HANDOFF
+
+Exact row heights, tab/filter/menu/tooltip/toast/modal/pager styling, draft
+behaviour across navigation, tag menu position, shell contents, and three more
+below-AA colours with passing replacements (§10).
+
 ## 2026-12-03 — WhatsApp Settings: handoff audited against the prototype
 
 ### Fixed in the prototype

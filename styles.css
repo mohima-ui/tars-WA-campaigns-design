@@ -722,3 +722,8 @@ a.alert-link { display: inline-flex; }
 /* handoff fixes */
 .alert-link { opacity: 1; }
 .toast.toast-error svg { color: #F5A59B; }
+
+/* toast keeps its centring while it animates in */
+@keyframes toastIn { from { transform: translate(-50%, 8px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.toast { animation: toastIn .15s ease-out; }
+a.btn { text-decoration: none; }
