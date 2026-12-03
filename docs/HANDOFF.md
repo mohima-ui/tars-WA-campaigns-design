@@ -179,8 +179,6 @@ Popover 280 wide, search field at the top ("Search agents").
 
 - The search field is focused on open and filters options by name **and**
   sub-line (typing a number name finds the agent on it); group labels stay.
-  In the panel, the number's saved agent shows under AVAILABLE once the draft
-  moves off it.
   Clicking CURRENT just closes. Opens 6px under the box, kept inside the
   window; 120ms pop.
 Same rule in the **table** and the **panel** — an agent change never happens
@@ -686,11 +684,12 @@ directly uses Promotions as the target.
 
 - Buttons, links and inputs are real `<button>` / `<a>` / `<input>`; icon
   buttons have `aria-label`. Status tabs use `role="tab"`, the row ⋯ menu
-  `role="menu"`, connect cards `role="radio"`, alerts `role="status"`, remove
-  `role="alertdialog"`.
+  `role="menu"`, connect cards `role="radio"`, alerts `role="status"`. Remove,
+  Change/Disconnect agent, Point to Tars and Copy key dialogs are
+  `role="alertdialog"`; Connect and Move are `role="dialog"`.
 - Status tooltips open on keyboard focus too; the pill wrapper is labelled
-  "{Status}: {reason}". The tag input is a `combobox` (`aria-expanded`,
-  `aria-controls`) over a `listbox` of `option`s; Sort options are
+  "{Status}: {reason}". The tag input is labelled "Add tags" and described by
+  its "Press Enter" hint (`aria-describedby`); Sort options are
   `menuitemradio` with `aria-checked`. Pager arrows are labelled "Previous
   page" / "Next page".
 - Esc closes menus, then the panel (blocked if unsaved).
@@ -717,19 +716,22 @@ app.js
   numbers         sample data
   listView()      toolbar + table; rowHTML() a row
   openMenu()      Filter / Sort; openRowMenu() + rowAction() the ⋯ menu
-  openPicker()    agent picker (draft mode inside the panel)
+  openPicker()    agent picker (same in table and panel)
   moveHTML()      move agent; case 'do-move'
   agentChangeHTML()  change / disconnect confirmation; case 'do-agent'
   drawerHTML()    the panel — alert, Setup, Activity, Connection
   draftOf()       manual save: isDirty(), footHTML(), case 'save'
-  tagOptions()    tag field: addTag(), keys
+  tagOptions()    chip input: renderTagMenu() shows/hides the Press Enter hint, addTag(), chooseTag(), keys
   connectHTML()   connect; primaryBtn()
   removeHTML()    remove; case 'do-remove'
   closeDrawer()   slide-out
   render()        renderPage() the page + renderOverlay() panel/modals; campaignPage(), emptyState()
   toast()         toasts (msg, action, isError)
   fillMenu()      Filter / Sort menu contents; openRepPicker() the "connect one" picker
-  ensureDraft()   draft per number; renderTagMenu(), chooseTag()
+  ensureDraft()   draft per number (Name + Tags)
+  panelUnder()    keeps the panel visible under a dialog opened from it
+  renderOverlay() also renders Point this number to Tars (case 'do-restore') and
+                  Copy the API key (case 'do-copykey')
   protoBar        prototype state bar (prototype only)
 serve.py          local server, caching off
 docs/AUDIT.md     what was wrong on staging
