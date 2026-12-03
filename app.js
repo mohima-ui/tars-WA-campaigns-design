@@ -343,7 +343,7 @@ function drawerHTML(n, tab) {
           <div class="mc-text"><span class="mc-label">Incoming messages</span>${n.delivery === 'elsewhere'
             ? `<span class="mc-state warn">${I.alert}Delivering elsewhere</span>`
             : `<span class="mc-state ok">${I.check}Delivering to Tars</span>`}</div>
-          ${n.delivery === 'elsewhere' ? `<button class="btn btn-secondary btn-sm" data-act="restore-delivery">Restore to Tars</button>` : ''}
+          ${n.delivery === 'elsewhere' ? `<button class="btn btn-primary btn-sm" data-act="restore-delivery">Restore to Tars</button>` : ''}
         </div>
         <div class="mc-row mc-split">
           <div class="mc-text"><span class="mc-label">360dialog API key</span><span class="mc-desc">Never shown on screen. Copies are recorded in your audit log.</span></div>
