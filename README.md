@@ -16,8 +16,7 @@ No install, no build — plain HTML, CSS and JS. Data is fake and in memory
 code: the three-status model and how staging's statuses map onto it, the table
 (columns, tabs, filter, sort, row menu), the agent picker and the one-agent
 rule, move agent, the detail panel (alerts, Setup, Activity, Connection, manual
-save), tags, connect, remove, tokens, motion, and the eight decisions still
-open.
+save), tags, connect, remove, tokens, motion and accessibility.
 
 Then click through the prototype — every screen has its own URL:
 

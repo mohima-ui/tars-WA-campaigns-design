@@ -14,8 +14,7 @@ Written against the code:
   1 Dec 2026.
 
 Where this document and the code disagree, the code is right and this is a bug
-report. The list, panel, connect, move and remove flows are reviewed; §8
-(Activity) depends on data we haven't confirmed (§11).
+report.
 
 Templates, campaigns and the bot-level *Distribute → WhatsApp* view are the next
 rounds and aren't in this file.
@@ -30,7 +29,7 @@ rounds and aren't in this file.
 2. **§1 is the status model** — everything else (tabs, sort, alerts, tooltips)
    hangs off it. Read it first.
 3. **§2–§3 are the page and the table, §4–§5 the agent rules, §6 the panel,
-   §7 connect and remove, §10 accessibility, §11 what's still open.**
+   §7 connect and remove, §8 visual rules, §10 accessibility, §11 where things are in the code.**
 
 **Vocabulary.** A *number* is a WhatsApp phone number connected to the
 workspace. Its *agent* is the Tars bot that replies on it. *Name* is the
@@ -64,7 +63,7 @@ with whatever sits beside them.
 | Access expiring · Automatic refresh failed | **Action needed** | Access expires in 3 days |
 | Healthy · Setup incomplete — contact support | **Action needed** | Setup incomplete on 360dialog *(staging contradicted itself)* |
 | Healthy | **Working** | — |
-| Healthy, no agent | **Working** | Ready — no agent assigned *(§11.8)* |
+| Healthy, no agent | **Working** | Ready — no agent assigned *(it can still send; the Agent column shows + Assign agent)* |
 
 A new error from Meta or 360dialog maps into one of the three. The UI never
 grows a fourth status.
@@ -165,7 +164,7 @@ outside or ⋯ again closes.
 
 ## 4. Agent picker
 
-**One agent replies on one number at a time** (staging's rule; §11.7).
+**One agent replies on one number at a time** (staging's rule).
 
 Popover 280 wide, search field at the top ("Search agents").
 
@@ -219,7 +218,7 @@ An agent can only reply on one number at a time.
 | Close | ×, Cancel, Esc, backdrop → back to the panel if it was opened from Save, otherwise to the list |
 
 "Affected campaigns" = campaigns **sending from the number being left** —
-replies arrive on the sending number, and it won't have an agent (§11.3).
+replies arrive on the sending number, and it won't have an agent.
 
 *Staging had:* four dense bullets with wrapping phone numbers, an amber text
 warning, and "Replies to these webhook campaigns can be interrupted" without
@@ -280,7 +279,11 @@ Heading "Setup" 13px semibold. Rows: label 110 wide (`#7A7A83`) + control.
 | Name | text input, 36 tall, max 30, placeholder "e.g. Support IN". "N/30" shows inside the field **only while focused** |
 | Tags | tag field (§6.6). Under it, right-aligned 11px: "N of 5" / "Max 5 tags" |
 
-### 6.4 Overview — Activity *(depends on §11.1–11.2)*
+### 6.4 Overview — Activity
+
+Quality rating and daily limit come from Meta / 360dialog per number. The
+campaign list covers every campaign that sends from the number — audience,
+webhook and use-case.
 Heading "Activity". Three cards in a row, 1px `#ECEBEB`, 10px radius: label
 12px grey, value 14px semibold.
 
@@ -342,7 +345,9 @@ Discard.
 | Limits | staging's: **5 tags × 30 characters**. At 5 the input disappears. Clicking empty space in the field focuses the input |
 | Hint / counter | 11px `#9A9AA2` |
 
-No tag colours — grey everywhere (§11.5).
+Tags are shared across the workspace: the menu lists every tag already used,
+and a created tag joins that list for every number. No tag colours — grey
+everywhere. No per-number colour either (staging's colour picker is gone).
 
 ### 6.7 Connection tab
 Label/value rows (label 140, grey; value dark grey).
@@ -356,7 +361,8 @@ Label/value rows (label 140, grey; value dark grey).
 | Facebook access *(Meta)* / API key *(360dialog)* | pill — Expired (red) · Not registered (red) · Expires in 3 days (amber) · Setup incomplete (amber) · Working (green) — + **Refresh access** / **Update key** (fixes the issue, §6.2) |
 
 **360dialog only:** "Manage connection on 360dialog — Billing, display name and
-number settings live there." + **Open ↗** (§11.4).
+number settings live there." + **Open ↗** — opens the 360dialog Hub in a new
+tab.
 
 **Remove number** card: `#FFF8F7`, 1px `#F3D2CE`, 12px radius. Title red;
 text (`#62626C`) "Disconnects {agent} and pauses **N campaign(s)**. Approved
@@ -539,6 +545,8 @@ directly uses Promotions as the target.
   page 1), rail and sidebar links, "Toggle panel", "Collapse sidebar".
 - "Sync now" changes the time to "just now" until the next re-render.
 - Fake data: API key copies as `D360-` + last 8 of the phone number ID.
+- Connect → Done with an agent that's on another number moves it silently.
+  **Build it with the Move agent confirmation (§5)**, same as everywhere else.
 
 ---
 
@@ -582,31 +590,7 @@ directly uses Promotions as the target.
 
 ---
 
-## 11. Still open
-
-0. **Prototype shortcut:** choosing a taken agent in Connect → Done moves it
-   without the Move dialog. Production should confirm (same as §5).
-1. **Quality rating and daily limit.** Do Meta's and 360dialog's APIs give us
-   both per number? If not, drop those two cards (keep Campaigns).
-2. **Campaigns per number.** Can we list audience, webhook *and* use-case
-   campaigns? Staging's move dialog only showed webhook ones.
-3. **Move → affected campaigns.** Campaigns sending from the number (designed),
-   or campaigns linked to the agent? Staging's names (`hs_test_…`) hint at the
-   second.
-4. **360dialog "Manage connection".** Opens the 360dialog Hub (designed as
-   that), or an in-app dialog? If it's just updating the key, remove the
-   section — **Update key** already does it.
-5. **Tags.** (a) suggest tags already used in the workspace — frontend only, or
-   (b) a real workspace tag table + migration (rename, delete, Manage tags).
-   Prototype behaves like (a) plus create. And: keep tag colours?
-6. **Number colour.** Used anywhere outside this page (inbox, campaign picker)?
-   Removed here; bring back quieter if yes.
-7. **One agent per number** — platform limit or product choice?
-8. **No agent** — stays *Working*, or counts as *Action needed*?
-
----
-
-## 12. Where things are
+## 11. Where things are
 
 ```
 index.html        shell: Tars rail + Settings sidebar, overlay root, prototype state bar
