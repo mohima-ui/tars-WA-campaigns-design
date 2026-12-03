@@ -735,3 +735,36 @@ a.btn { text-decoration: none; }
 .scrim-top { z-index: 22; }
 .scrim.still ~ .scrim-top { background: rgba(24, 18, 38, .18); }
 .modal-wrap.modal-top { z-index: 23; }
+
+/* tag field: inline "Press Enter ↵" hint while typing */
+.tag-field input { min-width: 80px; }
+.tag-field input::placeholder { color: var(--primary); opacity: 1; font-weight: 500; }
+.tag-enter { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; border: 0; background: none; padding: 0 2px; font: inherit; font-size: 12px; font-weight: 500; color: var(--primary); cursor: pointer; animation: fadeIn .12s ease-out; }
+.tag-enter[hidden] { display: none; }
+.tag-enter svg { width: 13px; height: 13px; stroke-width: 2.2; }
+.tag-enter.dup { color: var(--muted); cursor: default; }
+@keyframes fadeIn { from { opacity: 0; } }
+/* input + its hint travel together, hint always beside the text */
+.tag-input-wrap { flex: 1 1 80px; min-width: 80px; display: flex; align-items: center; gap: 8px; }
+.tag-input-wrap input { flex: 1; min-width: 0; }
+.tag-enter { margin: 0; }
+
+/* tags: chips + small "Add tags" button; becomes an inline input when clicked */
+.tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px; }
+.tag-row .lchip { background: #F6F5F5; border-color: #E6E5E5; }
+.tag-add-btn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 8px; border: 1px dashed #C9B8EC; border-radius: 6px; background: #FBF9FF; color: var(--primary); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color .12s, border-color .12s; }
+.tag-add-btn:hover { background: #F4EFFC; border-color: #B79BE6; }
+.tag-add-btn svg { width: 12px; height: 12px; stroke-width: 2.4; }
+.tag-row .tag-input-wrap { flex: 0 1 200px; min-width: 150px; height: 28px; padding: 0 8px; border: 1px solid var(--primary); border-radius: 6px; background: #fff; box-shadow: 0 0 0 3px #EDE6FA; animation: fadeIn .12s ease-out; }
+.tag-row .tag-input-wrap input { border: 0; outline: none; background: none; font: inherit; font-size: 12.5px; color: var(--text); height: 26px; }
+.tag-row .tag-input-wrap input::placeholder { color: #9A9AA2; font-weight: 400; }
+.tag-row .tag-enter { font-size: 11.5px; white-space: nowrap; }
+
+.tag-row .tag-input-wrap { flex: 1 1 130px; min-width: 130px; max-width: 220px; }
+
+/* "Add tags" lives inside the bordered field */
+.tag-field.tag-row { min-height: 36px; padding: 4px 8px; gap: 6px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; cursor: default; }
+.tag-field.tag-row:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px #EDE6FA; }
+.tag-field.tag-row .tag-add-btn { height: 24px; }
+.tag-field.tag-row .tag-input-wrap { flex: 1 1 120px; min-width: 120px; max-width: none; height: 26px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
+.tag-field.tag-row .tag-input-wrap input { height: 26px; font-size: 13px; padding: 0 2px; }

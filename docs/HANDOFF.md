@@ -384,18 +384,20 @@ Discard.
 
 ### 6.6 Tags
 
-**Created only — there is no ready-made tag list.** You type a tag and add it.
+**Created only — there is no ready-made tag list.**
 
 | Part | Spec |
 |---|---|
-| Field | chips + inline input, 36 min tall, 8px radius; focus ring `#EDE6FA`. Placeholder **purple** medium: "Type a tag, press Enter" (no tags yet) / "Add tag" |
+| Field | bordered box like the Name input: min 36 tall, 4×8 padding, 8px radius, 1px `#DEDCDC`; purple edge + 3px `#EDE6FA` ring while typing. Holds the chips and, at the end, **+ Add tags** |
 | Chips | 12px, `#F6F5F5`, 1px `#E6E5E5`, × to remove |
-| Focus | nothing opens — no suggestions |
-| Typing | a menu appears 7px under the field with one option: **+ Create “VIP”** (curly quotes, value bold, `#F5F2FB` highlight). Same text already on this number (any case) → "Already added", nothing added |
-| Add | **Enter**, **comma**, or click **Create**. The menu closes; the input stays focused for the next tag |
+| + Add tags | small button **inside the field**: 24 tall, dashed 1px `#C9B8EC`, `#FBF9FF`, 6px radius, purple 12px/500 with a + icon; hover `#F4EFFC` / `#B79BE6` |
+| Click it | the button goes away and a borderless text input takes its place, focused (placeholder "Tag name", `#9A9AA2`) |
+| Typing | **Press Enter ↵** appears at the right of the input — purple 11.5px/500 with an enter icon; clicking it also adds. Same text already on the number (any case) → grey "Already added", nothing added |
+| Add | **Enter** or **comma**. The input stays open for the next tag |
 | Remove | × on a chip, or **Backspace** in an empty input (removes the last) |
-| Limits | staging's: **5 tags × 30 characters**. At 5 the input disappears. Clicking empty space in the field focuses the input |
-| Hint / counter | "N of 5" / "Max 5 tags", 11px `#9A9AA2` |
+| Back to the button | **Esc**, or leaving the input while it's empty |
+| Limits | staging's: **5 tags × 30 characters**. At 5 the button disappears |
+| Hint | "N of 5" / "Max 5 tags" under the field, 11px `#9A9AA2` |
 
 Tags are part of the panel's draft — they reach the table after **Save
 changes** (§6.5). No tag colours — grey everywhere. No per-number colour either

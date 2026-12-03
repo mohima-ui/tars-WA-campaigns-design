@@ -7,9 +7,9 @@ against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
 ### Changed in the design
 
-1. **No ready-made tags.** Tags are typed and created per number: the menu
-   only appears while typing, offering **+ Create “…”** (or "Already added").
-   Enter, comma or click adds. → HANDOFF §6.6
+1. **No ready-made tags.** Inside the field, a small **+ Add tags** button;
+   clicking it turns into a text input, and **Press Enter ↵** shows once you
+   start typing. Enter or comma adds; Esc returns to the button. → HANDOFF §6.6
 2. Filter → Tags lists the tags actually used on numbers. → §3.3
 3. "Tag “…” created" toast removed. → §7.5
 

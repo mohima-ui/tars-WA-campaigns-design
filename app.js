@@ -14,6 +14,7 @@ const I = {
   key: '<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>',
   chevL: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
   chevR2: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  enter: '<svg viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/></svg>',
   updown: '<svg viewBox="0 0 24 24" class="ud"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>',
   filter: '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>',
   sort: '<svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>',
@@ -304,11 +305,12 @@ function drawerHTML(n, tab) {
       <div class="grp-row top">
         <span class="grp-label">Tags</span>
         <div class="tag-wrap">
-          <div class="tag-field" id="tagField">
+          <div class="tag-field tag-row" id="tagField">
             ${dr.labels.map((l) => `<span class="lchip">${esc(l)}<button aria-label="Remove tag ${esc(l)}" data-unlabel="${esc(l)}">${I.x}</button></span>`).join('')}
-            ${dr.labels.length < MAX_TAGS ? `<input id="tagInput" maxlength="30" autocomplete="off" placeholder="${dr.labels.length ? 'Add tag' : 'Type a tag, press Enter'}" aria-label="Add tag" role="combobox" aria-expanded="false" aria-controls="tagMenu">` : ''}
+            ${dr.labels.length >= MAX_TAGS ? '' : ui.tagTyping
+              ? `<span class="tag-input-wrap"><input id="tagInput" maxlength="30" autocomplete="off" placeholder="Tag name" aria-label="New tag" aria-describedby="tagEnter"><button type="button" class="tag-enter" id="tagEnter" hidden>Press Enter${I.enter}</button></span>`
+              : `<button type="button" class="tag-add-btn" data-act="tag-type">${I.plus}Add tags</button>`}
           </div>
-          <div class="tag-menu" id="tagMenu" role="listbox" hidden></div>
           <span class="tag-hint">${dr.labels.length >= MAX_TAGS ? `Max ${MAX_TAGS} tags` : `${dr.labels.length} of ${MAX_TAGS}`}</span>
         </div>
       </div>
@@ -494,18 +496,16 @@ function tagOptions() {
   const dup = q && draftOf(n).labels.some((l) => l.toLowerCase() === q.toLowerCase());
   return { opts: q && !dup ? [{ kind: 'create', value: q }] : [], q, dup };
 }
-// Tags are created only — no ready-made list. The menu appears while typing.
+// Tags are created only. While typing, "Press Enter ↵" shows inside the field.
 function renderTagMenu() {
-  const menu = $('#tagMenu'); const inp = $('#tagInput'); if (!menu || !inp) return;
-  const { opts, q, dup } = tagOptions();
-  if (!q) { closeTagMenu(); return; }
-  tagState.active = 0;
-  menu.innerHTML = dup
-    ? '<div class="tag-empty">Already added</div>'
-    : opts.map((o, i) => `<button type="button" class="tag-opt on" role="option" data-tagidx="${i}"><span class="tag-plus">${I.plus}</span>Create “<b>${esc(o.value)}</b>”</button>`).join('');
-  menu.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  const inp = $('#tagInput'); const hint = $('#tagEnter'); if (!inp || !hint) return;
+  const { q, dup } = tagOptions();
+  hint.hidden = !q;
+  hint.classList.toggle('dup', !!dup);
+  hint.innerHTML = dup ? 'Already added' : 'Press Enter' + I.enter;
+  hint.disabled = !!dup;
 }
-function closeTagMenu() { const m = $('#tagMenu'); if (m) m.hidden = true; $('#tagInput')?.setAttribute('aria-expanded', 'false'); }
+function closeTagMenu() { const h = $('#tagEnter'); if (h) h.hidden = true; }
 function addTag(value, isNew) {
   const n = currentNum(); const v = value.trim().slice(0, 30);
   const d = ensureDraft(n);
@@ -516,8 +516,16 @@ function addTag(value, isNew) {
 }
 function chooseTag(i) { const { opts } = tagOptions(); const o = opts[i]; if (o) addTag(o.value, o.kind === 'create'); }
 document.addEventListener('focusin', (e) => { if (e.target.id === 'tagInput') { tagState.active = 0; renderTagMenu(); } });
-document.addEventListener('focusout', (e) => { if (e.target.id === 'tagInput') setTimeout(() => { if (document.activeElement?.id !== 'tagInput') { closeTagMenu(); } }, 150); });
-document.addEventListener('mousedown', (e) => { const b = e.target.closest('.tag-opt'); if (b) { e.preventDefault(); chooseTag(+b.dataset.tagidx); } });
+document.addEventListener('focusout', (e) => {
+  if (e.target.id !== 'tagInput') return;
+  setTimeout(() => {
+    const inp = $('#tagInput');
+    if (document.activeElement?.id === 'tagInput') return;
+    closeTagMenu();
+    if (ui.tagTyping && (!inp || !inp.value.trim())) { ui.tagTyping = false; refreshAll(); }
+  }, 150);
+});
+document.addEventListener('mousedown', (e) => { const b = e.target.closest('#tagEnter'); if (b && !b.disabled) { e.preventDefault(); chooseTag(0); } });
 document.addEventListener('keydown', (e) => {
   if (e.target.id !== 'tagInput') return;
   const { opts } = tagOptions();
@@ -525,10 +533,9 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); tagState.active = (tagState.active - 1 + opts.length) % Math.max(opts.length, 1); renderTagMenu(); }
   else if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (opts.length) chooseTag(tagState.active); }
   else if (e.key === 'Backspace' && !e.target.value) { const d = ensureDraft(currentNum()); if (d.labels.length) { d.labels.pop(); refreshAll(); $('#tagInput')?.focus(); } }
-  else if (e.key === 'Escape') { e.stopPropagation(); closeTagMenu(); e.target.blur(); }
+  else if (e.key === 'Escape') { e.stopPropagation(); e.target.value = ''; ui.tagTyping = false; refreshAll(); }
 }, true);
 document.addEventListener('input', (e) => { if (e.target.id === 'tagInput') { tagState.active = 0; renderTagMenu(); } });
-document.addEventListener('click', (e) => { if (e.target.id === 'tagField') $('#tagInput')?.focus(); });
 
 // ---------- Replacement picker (inside move dialog) ----------
 function openRepPicker(anchor) {
@@ -787,6 +794,7 @@ document.addEventListener('click', (e) => {
       }, 400);
       break;
     }
+    case 'tag-type': ui.tagTyping = true; refreshAll(); $('#tagInput')?.focus(); break;
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
     case 'close-bg': if (e.target === t) { if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); } else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
@@ -888,5 +896,5 @@ document.addEventListener('keydown', (e) => {
   $('#protoClose').addEventListener('click', (e) => { e.stopPropagation(); set(false); });
 })();
 
-window.addEventListener('hashchange', () => { ui.justSaved = false; if (route().name !== 'move') ui.moveCtx = null; render(); });
+window.addEventListener('hashchange', () => { ui.justSaved = false; ui.tagTyping = false; if (route().name !== 'move') ui.moveCtx = null; render(); });
 render();
