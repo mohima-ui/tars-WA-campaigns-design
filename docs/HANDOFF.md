@@ -421,7 +421,7 @@ card (1px `#ECEBEB`, 10px radius) with two rows, 12×14 padding, divider
 
 | Row | Spec |
 |---|---|
-| Incoming messages | label `#3B3B44` 13px; on the right the state, 12.5px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: full-width primary **Restore delivery to Tars** (30 tall) under it → state flips to "Delivering to Tars", button goes, toast "Incoming messages now deliver to Tars" |
+| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: **Restore to Tars** secondary button on the right (30 tall), same layout as the API key row → state flips to "Delivering to Tars", button goes, toast "Incoming messages now deliver to Tars" |
 | 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → toast "API key copied · recorded in audit log" |
 
 Meta numbers don't have this section. In the sample data, Support IN delivers

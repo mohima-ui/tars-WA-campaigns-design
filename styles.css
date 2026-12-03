@@ -791,3 +791,5 @@ a.btn { text-decoration: none; }
 .mc-state.ok { color: var(--green-fg); }
 .mc-wide { width: 100%; }
 .mc-split .btn { flex: none; }
+
+.mc-text .mc-state { font-size: 12px; margin-top: 1px; }

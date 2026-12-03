@@ -8,7 +8,7 @@ against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 ### Changed in the design
 
 1. **Manage connection** on 360dialog numbers is staging's: *Incoming
-   messages* (Delivering elsewhere → **Restore delivery to Tars**) and *360dialog
+   messages* (Delivering elsewhere → small **Restore to Tars** button) and *360dialog
    API key* (never shown; **Copy API key**, copies recorded in the audit log).
    Replaces the "Open ↗ 360dialog Hub" placeholder. → HANDOFF §6.7
 
