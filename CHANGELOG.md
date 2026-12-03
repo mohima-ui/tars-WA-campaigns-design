@@ -3,6 +3,15 @@
 Design changes for engineering. Newest first. Each entry says what changed
 against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
+## 2026-12-03 — WhatsApp Settings: Manage connection (360dialog)
+
+### Changed in the design
+
+1. **Manage connection** on 360dialog numbers is staging's: *Incoming
+   messages* (Delivering elsewhere → **Restore delivery to Tars**) and *360dialog
+   API key* (never shown; **Copy API key**, copies recorded in the audit log).
+   Replaces the "Open ↗ 360dialog Hub" placeholder. → HANDOFF §6.7
+
 ## 2026-12-03 — WhatsApp Settings: tags are create-only
 
 ### Changed in the design

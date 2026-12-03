@@ -415,8 +415,17 @@ Label/value rows (label 140, grey; value dark grey).
 | Phone number ID | id + copy |
 | Facebook access *(Meta)* / API key *(360dialog)* | 30-tall secondary button after the pill; pill — Expired (red) · Not registered (red) · Expires in 3 days (amber) · Setup incomplete (amber) · Working (green) — + **Refresh access** / **Update key** (fixes the issue, §6.2) |
 
-**360dialog only:** "Manage connection on 360dialog — Billing, display name and
-number settings live there." + **Open ↗** — opens the 360dialog Hub (`hub.360dialog.com`) in a new tab.
+**360dialog only — Manage connection** (from staging). Heading 13px/600, then a
+card (1px `#ECEBEB`, 10px radius) with two rows, 12×14 padding, divider
+`#F1F0F0`:
+
+| Row | Spec |
+|---|---|
+| Incoming messages | label `#3B3B44` 13px; on the right the state, 12.5px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: full-width primary **Restore delivery to Tars** (30 tall) under it → state flips to "Delivering to Tars", button goes, toast "Incoming messages now deliver to Tars" |
+| 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → toast "API key copied · recorded in audit log" |
+
+Meta numbers don't have this section. In the sample data, Support IN delivers
+elsewhere.
 
 Sections "Connection" and "360dialog" have 13px/600 headings.
 
@@ -530,6 +539,8 @@ One at a time.
 |---|---|
 | Synced from Meta | Sync now (the line then reads "just now") |
 | Number copied · API key copied · Copied | copy actions |
+| API key copied · recorded in audit log | Connection → Copy API key |
+| Incoming messages now deliver to Tars | Connection → Restore delivery to Tars |
 | Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
 | {agent} now replies on {name} · {agent} disconnected from {name} + Undo → Change undone | agent change (§4) |
 | {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |

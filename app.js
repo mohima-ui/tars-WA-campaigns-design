@@ -15,6 +15,7 @@ const I = {
   chevL: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
   chevR2: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
   enter: '<svg viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/></svg>',
+  alert: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
   updown: '<svg viewBox="0 0 24 24" class="ud"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>',
   filter: '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>',
   sort: '<svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>',
@@ -41,7 +42,7 @@ let numbers = [
     camps: [{ n: 'Diwali offer', t: 'Audience · scheduled 8 Dec' }] },
   { id: 'coll', alias: 'Collections', phone: '+1 555 452 7940', provider: '360dialog', labels: ['Finance'], agent: 'Payments Bot', issue: 'setup', quality: 'High', limit: 1000, verifiedName: 'Tars Billing', pnid: '116064119755502', waba: '—',
     camps: [{ n: 'Payment reminders', t: 'Webhook' }] },
-  { id: 'sup', alias: 'Support IN', phone: '+91 87921 49773', provider: '360dialog', labels: ['Support', 'India'], agent: 'Support Bot', issue: null, quality: 'High', limit: 100000, verifiedName: 'Tars Support', pnid: '116064119700117', waba: 'Tars India WABA',
+  { id: 'sup', delivery: 'elsewhere', alias: 'Support IN', phone: '+91 87921 49773', provider: '360dialog', labels: ['Support', 'India'], agent: 'Support Bot', issue: null, quality: 'High', limit: 100000, verifiedName: 'Tars Support', pnid: '116064119700117', waba: 'Tars India WABA',
     camps: [{ n: 'Order updates', t: 'Webhook' }, { n: 'Delivery OTP', t: 'Use case' }, { n: 'Feedback survey', t: 'Audience · scheduled 6 Dec' }] },
   { id: 'sales', alias: 'Sales US', phone: '+1 555 643 8438', provider: 'Meta', labels: ['Sales', 'US'], agent: null, issue: null, quality: 'High', limit: 1000, verifiedName: null, pnid: '116064119722798', waba: 'Tars Sandbox WABA', camps: [] },
 ];
@@ -336,7 +337,20 @@ function drawerHTML(n, tab) {
         <dt>${n.provider === 'Meta' ? 'Facebook access' : 'API key'}</dt><dd>${({ expired: '<span class="pill cant">Expired</span>', verify: '<span class="pill cant">Not registered</span>', expiring: '<span class="pill action">Expires in 3 days</span>', setup: '<span class="pill action">Setup incomplete</span>' })[n.issue] || '<span class="pill ok">Working</span>'}<button class="btn btn-secondary btn-sm" data-fix="${n.id}">${n.provider === 'Meta' ? 'Refresh access' : 'Update key'}</button></dd>
       </dl>
     </section>
-    ${n.provider === '360dialog' ? `<section class="section"><h3>360dialog</h3><div class="card"><div class="grow"><span style="font-weight:500">Manage connection on 360dialog</span><span class="small muted">Billing, display name and number settings live there.</span></div><a class="btn btn-secondary btn-sm" href="https://hub.360dialog.com" target="_blank" rel="noopener">Open ↗</a></div></section>` : ''}
+    ${n.provider === '360dialog' ? `<section class="section"><h3>Manage connection</h3>
+      <div class="mc-card">
+        <div class="mc-row">
+          <div class="mc-head"><span class="mc-label">Incoming messages</span>${n.delivery === 'elsewhere'
+            ? `<span class="mc-state warn">${I.alert}Delivering elsewhere</span>`
+            : `<span class="mc-state ok">${I.check}Delivering to Tars</span>`}</div>
+          ${n.delivery === 'elsewhere' ? `<button class="btn btn-primary btn-sm mc-wide" data-act="restore-delivery">Restore delivery to Tars</button>` : ''}
+        </div>
+        <div class="mc-row mc-split">
+          <div class="mc-text"><span class="mc-label">360dialog API key</span><span class="mc-desc">Never shown on screen. Copies are recorded in your audit log.</span></div>
+          <button class="btn btn-secondary btn-sm" data-act="copy-key">Copy API key</button>
+        </div>
+      </div>
+    </section>` : ''}
     <section class="danger section"><h3>Remove number</h3>
       <span class="muted" style="line-height:1.5">Disconnects ${n.agent ? esc(n.agent) : 'any agent'}${n.camps.length ? ` and pauses <b>${n.camps.length} campaign${n.camps.length > 1 ? 's' : ''}</b>` : ''}. Approved templates stay in Meta.</span>
       <button class="btn btn-danger btn-sm" style="align-self:flex-start" data-remove="${n.id}">Remove number</button>
@@ -792,6 +806,8 @@ document.addEventListener('click', (e) => {
       }, 400);
       break;
     }
+    case 'restore-delivery': { const n = currentNum(); n.delivery = 'tars'; refreshAll(); toast('Incoming messages now deliver to Tars'); break; }
+    case 'copy-key': { const n = currentNum(); navigator.clipboard?.writeText('D360-' + n.pnid.slice(-8)); toast('API key copied · recorded in audit log'); break; }
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
     case 'close-bg': if (e.target === t) { if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); } else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
