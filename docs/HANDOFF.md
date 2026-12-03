@@ -231,6 +231,11 @@ Confirm → toast "{new} now replies on {name}" / "{agent} disconnected from
 {name}" + **Undo** → "Change undone". Cancel, ×, Esc, backdrop → back where you
 came from, nothing changed.
 
+**Dialogs over the panel.** Change agent, Disconnect, Move agent and Remove
+opened from the panel appear **on top of it** — the panel stays in place under
+a lighter scrim (`rgba(24,18,38,.18)` over the panel's own), and doesn't slide
+again when the dialog closes. Opened from the table, they sit over the list.
+
 ---
 
 ## 5. Move agent

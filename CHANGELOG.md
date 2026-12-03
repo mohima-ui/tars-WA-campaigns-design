@@ -17,6 +17,8 @@ against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 ### Fixed in the prototype
 
 3. Removing a tag with × works again (broken by the code cleanup). → §6.6
+4. Agent, Move and Remove dialogs opened from the panel now sit **on top of
+   the panel** instead of replacing it. → §4.1
 
 ## 2026-12-03 — WhatsApp Settings: second check against the prototype
 

@@ -729,3 +729,9 @@ a.alert-link { display: inline-flex; }
 a.btn { text-decoration: none; }
 
 .wc-muted { color: var(--muted); }
+
+/* dialogs on top of the panel */
+.drawer.still, .scrim.still, #overlay .drawer.still, #overlay .scrim.still { animation: none; }
+.scrim-top { z-index: 22; }
+.scrim.still ~ .scrim-top { background: rgba(24, 18, 38, .18); }
+.modal-wrap.modal-top { z-index: 23; }

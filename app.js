@@ -224,8 +224,19 @@ function rowHTML(n) {
 
 // ---------- Overlay (drawer / modals) ----------
 let lastOverlayKey = '';
+let lastRouteName = '';
+// When a dialog is opened from the panel, keep the panel on screen underneath it.
+function panelUnder(ret) {
+  if (!ret || !ret.startsWith('number/')) return '';
+  const [, id, tab] = ret.split('/');
+  const n = numbers.find((x) => x.id === id);
+  if (!n) return '';
+  return `<div class="scrim still"></div>${drawerHTML(n, tab === 'connection' ? 'connection' : 'overview').replace('<aside class="drawer"', '<aside class="drawer still" aria-hidden="true"')}`;
+}
+const DIALOG = '<div class="scrim scrim-top"></div><div class="modal-wrap modal-top" data-act="close-bg">';
 function renderOverlay() {
   const r = route();
+  queueMicrotask(() => { lastRouteName = r.name; });
   const ov = $('#overlay');
   const key = r.name + '/' + (r.a || '');
   ov.classList.toggle('static', key === lastOverlayKey);
@@ -233,18 +244,19 @@ function renderOverlay() {
   if (r.name === 'number') {
     const n = numbers.find((x) => x.id === r.a);
     if (!n) { ov.innerHTML = ''; return; }
-    ov.innerHTML = `<div class="scrim" data-act="close"></div>${drawerHTML(n, r.b === 'connection' ? 'connection' : 'overview')}`;
+    const back = ['agent', 'move', 'remove'].includes(lastRouteName);
+    ov.innerHTML = `<div class="scrim${back ? ' still' : ''}" data-act="close"></div>${drawerHTML(n, r.b === 'connection' ? 'connection' : 'overview').replace('<aside class="drawer"', back ? '<aside class="drawer still"' : '<aside class="drawer"')}`;
   } else if (r.name === 'connect') {
     ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm" role="dialog" aria-modal="true">${connectHTML(+r.a === 3 ? 3 : 1)}</div></div>`;
     const inp = $('#apikey'); if (inp && (r.a !== '1' || ui.choice === '360')) inp.focus({ preventScroll: true });
   } else if (r.name === 'agent') {
     const c = ui.agentCtx; const n = c && numbers.find((x) => x.id === c.num);
     if (!n || !n.agent) { ov.innerHTML = ''; return; }
-    ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm mv-modal" role="alertdialog" aria-modal="true" aria-labelledby="agTitle">${agentChangeHTML(n, c.to)}</div></div>`;
+    ov.innerHTML = `${panelUnder(c.ret)}${DIALOG}<div class="modal modal-sm mv-modal" role="alertdialog" aria-modal="true" aria-labelledby="agTitle">${agentChangeHTML(n, c.to)}</div></div>`;
   } else if (r.name === 'remove') {
     const n = numbers.find((x) => x.id === r.a);
     if (!n) { ov.innerHTML = ''; return; }
-    ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm mv-modal" role="alertdialog" aria-modal="true" aria-labelledby="rmTitle">${removeHTML(n)}</div></div>`;
+    ov.innerHTML = `${panelUnder(ui.removeReturn)}${DIALOG}<div class="modal modal-sm mv-modal" role="alertdialog" aria-modal="true" aria-labelledby="rmTitle">${removeHTML(n)}</div></div>`;
   } else if (r.name === 'move') {
     if (!ui.moveCtx || !byAgent(ui.moveCtx.agent)) {
       const to = numbers.find((n) => n.id === 'promo') || numbers[0];
@@ -252,7 +264,7 @@ function renderOverlay() {
       if (!agent) { ov.innerHTML = ''; return; }
       ui.moveCtx = { agent, to: to.id, replacement: null };
     }
-    ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm mv-modal" role="dialog" aria-modal="true">${moveHTML()}</div></div>`;
+    ov.innerHTML = `${panelUnder(ui.moveReturn)}${DIALOG}<div class="modal modal-sm mv-modal" role="dialog" aria-modal="true">${moveHTML()}</div></div>`;
   } else {
     ov.innerHTML = '';
   }
@@ -707,7 +719,7 @@ document.addEventListener('click', (e) => {
   }
   if (d.rowmenu) { e.stopPropagation(); openRowMenu(d.rowmenu, t); return; }
   if (d.rowact) { rowAction(d.rowact, numbers.find((x) => x.id === d.num)); return; }
-  if (d.remove) { go('remove/' + d.remove); return; }
+  if (d.remove) { ui.removeReturn = route().name === 'number' ? location.hash.slice(2) : null; go('remove/' + d.remove); return; }
   if (d.pickrep !== undefined) { e.stopPropagation(); openRepPicker(t); return; }
   if (d.setrep !== undefined && ui.moveCtx) { ui.moveCtx.replacement = d.setrep; closePicker(); rerenderOverlayOnly(); return; }
   if (d.menu) { e.stopPropagation(); openMenu(d.menu, t); return; }
@@ -757,6 +769,7 @@ document.addEventListener('click', (e) => {
     case 'connect': ui.keyError = ''; ui.choice = 'meta'; ui.keyVal = ''; go('connect/1'); break;
     case 'close':
       if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); break; }
+      if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); break; }
       if (route().name === 'move' && ui.moveReturn) { const back = ui.moveReturn; ui.moveReturn = null; ui.moveCtx = null; go(back); break; }
       if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); break; }
       ui.draft = null; ui.warnUnsaved = false;
@@ -781,7 +794,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
-    case 'close-bg': if (e.target === t) { if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
+    case 'close-bg': if (e.target === t) { if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); } else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
     case 'check-key': {
       const v = ($('#apikey')?.value || '').trim();
@@ -807,6 +820,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'do-remove': {
+      ui.removeReturn = null;
       const id = t.dataset.id; const idx = numbers.findIndex((x) => x.id === id); const removed = numbers[idx];
       numbers.splice(idx, 1);
       go(numbers.length ? '' : 'empty');
@@ -857,6 +871,7 @@ document.addEventListener('keydown', (e) => {
     if (document.querySelector('.picker')) closePicker();
     else if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); }
     else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); }
+    else if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); }
     else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); }
     else if (route().name === 'number') { ui.draft = null; closeDrawer(); }
     else if (route().name !== 'list' && route().name !== 'empty') { ui.draft = null; go(numbers.length ? '' : 'empty'); }
