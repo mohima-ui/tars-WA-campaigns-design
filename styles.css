@@ -772,3 +772,6 @@ a.btn { text-decoration: none; }
 /* chip input: field is always a text box; placeholder in accent */
 .tag-field.tag-row { cursor: text; }
 .tag-field.tag-row .tag-input-wrap input::placeholder { color: var(--primary); font-weight: 500; opacity: 1; }
+
+/* placeholder hides once the field is focused */
+.tag-field.tag-row .tag-input-wrap input:focus::placeholder { color: transparent; }

@@ -390,7 +390,7 @@ Discard.
 |---|---|
 | Field | a **chip input**, bordered like the Name input: min 36 tall, 4×8 padding, 8px radius, 1px `#DEDCDC`; purple edge + 3px `#EDE6FA` ring when focused. Chips, then a text input filling the rest. Clicking anywhere in the field focuses the input |
 | Chips | 12px, `#F6F5F5`, 1px `#E6E5E5`, × to remove |
-| Placeholder | "Add tags" — purple 13px/500 |
+| Placeholder | "Add tags" — purple 13px/500. Hidden as soon as the field is focused; back when you leave it empty |
 | Typing | **Press Enter ↵** appears at the right of the input — purple 11.5px/500 with an enter icon; clicking it also adds. Same text already on the number (any case) → grey "Already added", nothing added |
 | Add | **Enter** or **comma**. The input stays focused for the next tag |
 | Remove | × on a chip, or **Backspace** in an empty input (removes the last) |
