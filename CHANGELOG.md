@@ -12,7 +12,8 @@ against **staging** and where the full spec lives in `docs/HANDOFF.md`.
    API key* (never shown; **Copy API key**, copies recorded in the audit log).
    Replaces the "Open ↗ 360dialog Hub" placeholder. → HANDOFF §6.7
 2. **Restore to Tars** asks first: *Point this number to Tars?* (over the
-   panel) with staging's explanation; **Point to Tars** confirms. → §6.7
+   panel) with staging's explanation; **Point to Tars** confirms. After that the
+   row keeps a secondary **Re-apply anyway** (as staging). → §6.7
 3. **Copy API key** asks first too: *Copy the 360dialog API key?* — from the
    Connection tab and the row ⋯ menu; **Copy key** confirms. → §6.7, §3.4
 

@@ -421,7 +421,7 @@ card (1px `#ECEBEB`, 10px radius) with two rows, 12×14 padding, divider
 
 | Row | Spec |
 |---|---|
-| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: **Restore to Tars** small primary button on the right (30 tall, accent `#632E9B`, white text), same layout as the API key row → opens **Point this number to Tars?** (below) |
+| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). Button on the right (30 tall), same layout as the API key row: when elsewhere **Restore to Tars** (primary, accent `#632E9B`); when already delivering to Tars **Re-apply anyway** (secondary) — both open **Point this number to Tars?** (below) |
 | 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → opens **Copy the 360dialog API key?** (below) |
 
 Meta numbers don't have this section. In the sample data, Support IN delivers
@@ -442,8 +442,9 @@ can do this again at any time.
 ```
 
 Body 13px `#3B3B44`, line-height 1.6, the number bold. **Point to Tars**
-(primary) → state flips to "✓ Delivering to Tars", the button goes, toast
-"Incoming messages now deliver to Tars", back on the Connection tab. Cancel, ×,
+(primary) → state "✓ Delivering to Tars", the button becomes **Re-apply anyway**,
+toast "Incoming messages now deliver to Tars" (or "Delivery to Tars re-applied"
+when it already was), back on the Connection tab. Cancel, ×,
 Esc, backdrop → back to the panel, nothing changed.
 
 **Copy the 360dialog API key?** — same frame, route `#/copykey`. Also opened by
@@ -577,7 +578,7 @@ One at a time.
 | Synced from Meta | Sync now (the line then reads "just now") |
 | Number copied · Copied | copy actions |
 | API key copied · recorded in audit log | Copy the API key? → Copy key (Connection or row menu) |
-| Incoming messages now deliver to Tars | Point this number to Tars → Point to Tars |
+| Incoming messages now deliver to Tars · Delivery to Tars re-applied | Point this number to Tars → Point to Tars |
 | Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
 | {agent} now replies on {name} · {agent} disconnected from {name} + Undo → Change undone | agent change (§4) |
 | {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |

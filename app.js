@@ -360,7 +360,9 @@ function drawerHTML(n, tab) {
           <div class="mc-text"><span class="mc-label">Incoming messages</span>${n.delivery === 'elsewhere'
             ? `<span class="mc-state warn">${I.alert}Delivering elsewhere</span>`
             : `<span class="mc-state ok">${I.check}Delivering to Tars</span>`}</div>
-          ${n.delivery === 'elsewhere' ? `<button class="btn btn-primary btn-sm" data-act="restore-delivery">Restore to Tars</button>` : ''}
+          ${n.delivery === 'elsewhere'
+            ? `<button class="btn btn-primary btn-sm" data-act="restore-delivery">Restore to Tars</button>`
+            : `<button class="btn btn-secondary btn-sm" data-act="restore-delivery">Re-apply anyway</button>`}
         </div>
         <div class="mc-row mc-split">
           <div class="mc-text"><span class="mc-label">360dialog API key</span><span class="mc-desc">Never shown on screen. Copies are recorded in your audit log.</span></div>
@@ -828,8 +830,9 @@ document.addEventListener('click', (e) => {
     case 'restore-delivery': { const n = currentNum(); ui.restoreCtx = { num: n.id, ret: location.hash.slice(2) }; go('restore'); break; }
     case 'do-restore': {
       const c = ui.restoreCtx; const n = numbers.find((x) => x.id === c.num);
+      const again = n.delivery !== 'elsewhere';
       n.delivery = 'tars'; ui.restoreCtx = null; go(c.ret);
-      toast('Incoming messages now deliver to Tars');
+      toast(again ? 'Delivery to Tars re-applied' : 'Incoming messages now deliver to Tars');
       break;
     }
     case 'copy-key': { const n = currentNum(); ui.copyCtx = { num: n.id, ret: location.hash.slice(2) }; go('copykey'); break; }
