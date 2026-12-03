@@ -5,17 +5,13 @@ const I = {
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
   chev: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
-  chevR: '<svg viewBox="0 0 24 24" width="16" height="16" style="stroke-width:2;color:#62626C"><path d="m9 18 6-6-6-6"/></svg>',
   more: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-  alert: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
   warn: '<svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
-  link: '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
   key: '<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>',
-  megaphone: '<svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
   chevL: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
   chevR2: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
   updown: '<svg viewBox="0 0 24 24" class="ud"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>',
@@ -27,28 +23,27 @@ const I = {
 
 // ---------- Data ----------
 const AGENTS = ['Support Bot', 'Lead Qualifier', 'Payments Bot', 'FAQ Bot', 'Booking Agent'];
-const COLORS = [['None', null], ['Grey', '#8E949E'], ['Blue', '#3B82F6'], ['Purple', '#8B5CF6'], ['Pink', '#E0457B'], ['Orange', '#E8833A'], ['Yellow', '#D9A520']];
 const MAX_TAGS = 5;
 const WORKSPACE_LABELS = ['Support', 'Sales', 'Marketing', 'Finance', 'Onboarding', 'India', 'US'];
 
 const ISSUES = {
-  expired: { status: 'cant', reason: 'Facebook access expired', fix: 'Reconnect', detail: 'Access ended on 28 Nov, so Meta stopped accepting messages from this number.', primary: 'Reconnect with Facebook', secondary: 'Why did this happen?', short: 'Sending stopped on 28 Nov', btn: 'Reconnect' },
-  verify: { status: 'cant', reason: "Meta couldn't register this number", fix: 'Verify in Meta', detail: 'Meta needs this number verified again before it can send. Verify it in WhatsApp Manager, then try again.', primary: 'Sync from Meta', primaryIcon: 'refresh', secondary: 'WhatsApp Manager ↗', secondaryHref: 'https://business.facebook.com/wa/manage/phone-numbers/', short: 'Not registered with Meta yet', btn: 'Sync from Meta' },
-  expiring: { status: 'action', reason: 'Access expires in 3 days', fix: 'Refresh access', detail: "Automatic refresh failed. Refresh now so sending isn't interrupted.", primary: 'Refresh access', secondary: null, short: 'Auto-refresh failed', btn: 'Refresh' },
-  setup: { status: 'action', reason: 'Setup incomplete on 360dialog', fix: 'Finish setup', detail: '360dialog still needs a step from you. Sending works for now but may stop.', primary: 'Finish setup on 360dialog ↗', secondary: 'Contact support', short: 'Sending may stop', btn: 'Finish setup ↗' },
+  expired: { status: 'cant', reason: 'Facebook access expired', fix: 'Reconnect', detail: 'Access ended on 28 Nov, so Meta stopped accepting messages from this number.', primary: 'Reconnect with Facebook', secondary: 'Why did this happen?' },
+  verify: { status: 'cant', reason: "Meta couldn't register this number", fix: 'Verify in Meta', detail: 'Meta needs this number verified again before it can send. Verify it in WhatsApp Manager, then try again.', primary: 'Sync from Meta', primaryIcon: 'refresh', secondary: 'WhatsApp Manager ↗', secondaryHref: 'https://business.facebook.com/wa/manage/phone-numbers/' },
+  expiring: { status: 'action', reason: 'Access expires in 3 days', fix: 'Refresh access', detail: "Automatic refresh failed. Refresh now so sending isn't interrupted.", primary: 'Refresh access', secondary: null },
+  setup: { status: 'action', reason: 'Setup incomplete on 360dialog', fix: 'Finish setup', detail: '360dialog still needs a step from you. Sending works for now but may stop.', primary: 'Finish setup on 360dialog ↗', secondary: 'Contact support' },
 };
 
 let numbers = [
-  { id: 'onb', alias: 'Onboarding', phone: '+1 555 481 7791', provider: 'Meta', color: '#E8833A', labels: ['Onboarding'], agent: null, issue: 'expired', quality: 'High', limit: 1000, verifiedName: 'Tars Onboarding', pnid: '116064119712279', waba: 'Tars Sandbox WABA',
+  { id: 'onb', alias: 'Onboarding', phone: '+1 555 481 7791', provider: 'Meta', labels: ['Onboarding'], agent: null, issue: 'expired', quality: 'High', limit: 1000, verifiedName: 'Tars Onboarding', pnid: '116064119712279', waba: 'Tars Sandbox WABA',
     camps: [{ n: 'Welcome series', t: 'Audience · scheduled 5 Dec' }, { n: 'Order updates', t: 'Webhook' }] },
-  { id: 'test', alias: 'Test Number', phone: '+1 555 157 0347', provider: 'Meta', color: '#8E949E', labels: [], agent: null, issue: 'verify', quality: null, limit: null, verifiedName: null, pnid: '116064119734410', waba: 'Tars Sandbox WABA', camps: [] },
-  { id: 'promo', alias: 'Promotions', phone: '+1 555 015 1790', provider: 'Meta', color: '#8B5CF6', labels: ['Marketing'], agent: 'Lead Qualifier', issue: 'expiring', quality: 'Medium', limit: 10000, verifiedName: 'Tars Offers', pnid: '116064119790021', waba: 'Tars Marketing WABA',
+  { id: 'test', alias: 'Test Number', phone: '+1 555 157 0347', provider: 'Meta', labels: [], agent: null, issue: 'verify', quality: null, limit: null, verifiedName: null, pnid: '116064119734410', waba: 'Tars Sandbox WABA', camps: [] },
+  { id: 'promo', alias: 'Promotions', phone: '+1 555 015 1790', provider: 'Meta', labels: ['Marketing'], agent: 'Lead Qualifier', issue: 'expiring', quality: 'Medium', limit: 10000, verifiedName: 'Tars Offers', pnid: '116064119790021', waba: 'Tars Marketing WABA',
     camps: [{ n: 'Diwali offer', t: 'Audience · scheduled 8 Dec' }] },
-  { id: 'coll', alias: 'Collections', phone: '+1 555 452 7940', provider: '360dialog', color: '#D9A520', labels: ['Finance'], agent: 'Payments Bot', issue: 'setup', quality: 'High', limit: 1000, verifiedName: 'Tars Billing', pnid: '116064119755502', waba: '—',
+  { id: 'coll', alias: 'Collections', phone: '+1 555 452 7940', provider: '360dialog', labels: ['Finance'], agent: 'Payments Bot', issue: 'setup', quality: 'High', limit: 1000, verifiedName: 'Tars Billing', pnid: '116064119755502', waba: '—',
     camps: [{ n: 'Payment reminders', t: 'Webhook' }] },
-  { id: 'sup', alias: 'Support IN', phone: '+91 87921 49773', provider: '360dialog', color: '#3B82F6', labels: ['Support', 'India'], agent: 'Support Bot', issue: null, quality: 'High', limit: 100000, verifiedName: 'Tars Support', pnid: '116064119700117', waba: 'Tars India WABA',
+  { id: 'sup', alias: 'Support IN', phone: '+91 87921 49773', provider: '360dialog', labels: ['Support', 'India'], agent: 'Support Bot', issue: null, quality: 'High', limit: 100000, verifiedName: 'Tars Support', pnid: '116064119700117', waba: 'Tars India WABA',
     camps: [{ n: 'Order updates', t: 'Webhook' }, { n: 'Delivery OTP', t: 'Use case' }, { n: 'Feedback survey', t: 'Audience · scheduled 6 Dec' }] },
-  { id: 'sales', alias: 'Sales US', phone: '+1 555 643 8438', provider: 'Meta', color: '#E0457B', labels: ['Sales', 'US'], agent: null, issue: null, quality: 'High', limit: 1000, verifiedName: null, pnid: '116064119722798', waba: 'Tars Sandbox WABA', camps: [] },
+  { id: 'sales', alias: 'Sales US', phone: '+1 555 643 8438', provider: 'Meta', labels: ['Sales', 'US'], agent: null, issue: null, quality: 'High', limit: 1000, verifiedName: null, pnid: '116064119722798', waba: 'Tars Sandbox WABA', camps: [] },
 ];
 
 const SORTS = { status: 'Status', name: 'Name A–Z', added: 'Recently added', limit: 'Daily limit', campaigns: 'Most used' };
@@ -60,19 +55,17 @@ const SORT_FN = {
 };
 
 // ---------- UI state ----------
-const ui = { campsOpen: true, collapsed: new Set(), filter: 'all', query: '', labels: [], provider: '', agentF: '', sort: 'status', showCamps: false, moveCtx: null, keyError: '', checking: false, newAlias: '', newAgent: '' };
+const ui = { campsOpen: true, filter: 'all', query: '', labels: [], provider: '', agentF: '', sort: 'status', moveCtx: null, keyError: '', checking: false };
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusOf = (n) => (n.issue ? ISSUES[n.issue].status : 'ok');
-const STATUS = { cant: { label: "Can't send", dot: 'var(--red-dot)', hint: 'fix these first' }, action: { label: 'Action needed', dot: 'var(--amber-dot)', hint: 'still sending, will break soon' }, ok: { label: 'Working', dot: 'var(--green-dot)', hint: '' } };
+const STATUS = { cant: { label: "Can't send", dot: 'var(--red-dot)' }, action: { label: 'Action needed', dot: 'var(--amber-dot)' }, ok: { label: 'Working', dot: 'var(--green-dot)' } };
 const QDOT = { High: 'var(--green-dot)', Medium: 'var(--amber-dot)', Low: 'var(--red-dot)' };
-const fmtLimit = (l) => (l == null ? 'Not available' : l >= 100000 ? '100K / day' : l >= 10000 ? '10K / day' : '1K / day');
 const fmtLimitLong = (l) => (l == null ? '—' : l.toLocaleString('en-US') + ' people');
 const byAgent = (a) => numbers.find((n) => n.agent === a);
 const reasonOf = (n) => (n.issue ? ISSUES[n.issue].reason : n.agent ? '' : 'Ready — no agent assigned');
 
-const info = (text) => `<span class="info" tabindex="0" aria-label="${esc(text)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="itip" role="tooltip">${esc(text)}</span></span>`;
 
 // ---------- Manual save (draft of Name + Tags) ----------
 function draftOf(n) { return ui.draft && ui.draft.id === n.id ? ui.draft : { id: n.id, alias: n.alias, labels: [...n.labels], agent: n.agent }; }
@@ -242,7 +235,7 @@ function renderOverlay() {
     if (!n) { ov.innerHTML = ''; return; }
     ov.innerHTML = `<div class="scrim" data-act="close"></div>${drawerHTML(n, r.b === 'connection' ? 'connection' : 'overview')}`;
   } else if (r.name === 'connect') {
-    ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm" role="dialog" aria-modal="true">${connectHTML(+r.a || 1)}</div></div>`;
+    ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm" role="dialog" aria-modal="true">${connectHTML(+r.a === 3 ? 3 : 1)}</div></div>`;
     const inp = $('#apikey'); if (inp && (r.a !== '1' || ui.choice === '360')) inp.focus({ preventScroll: true });
   } else if (r.name === 'remove') {
     const n = numbers.find((x) => x.id === r.a);
@@ -266,9 +259,6 @@ function drawerHTML(n, tab) {
   const st = statusOf(n);
   const iss = n.issue ? ISSUES[n.issue] : null;
   const campPill = (c) => (st === 'cant' ? '<span class="pill cant" style="font-size:11px">Paused</span>' : c.t.includes('scheduled') ? '<span class="pill sched" style="font-size:11px">Scheduled</span>' : '<span class="pill ok" style="font-size:11px">Active</span>');
-  const affected = st === 'cant'
-    ? [n.camps.length ? `${n.camps.length} campaign${n.camps.length > 1 ? 's' : ''} paused` : 'Nothing can send from this number', n.agent ? `${n.agent} can't reply` : 'customer messages get no reply'].join(' · ')
-    : n.camps.length ? `${n.camps.length} campaign${n.camps.length > 1 ? 's' : ''} at risk` : '';
 
   const overview = `
     ${iss ? `<div class="alert2 alert-${st}" role="status">
@@ -388,17 +378,6 @@ function connectHTML(step) {
       </div></div></div>
     </div>
     <div class="cm-foot"><button class="btn btn-ghost" data-act="close">Cancel</button><span id="primarySlot">${primaryBtn(c)}</span></div>`;
-  }
-  if (step === 2) {
-    return `${head('Connect your 360dialog number', 'Paste its API key. Tars reads the number from the key.')}
-    <div class="cm-body">
-      <div class="field">
-        <div class="field-row"><label for="apikey">API key</label><a href="https://hub.360dialog.com" target="_blank" rel="noopener" class="field-hint">360dialog · Account · API keys ↗</a></div>
-        <input class="input ${ui.keyError ? 'invalid' : ''}" id="apikey" placeholder="Paste the key from your 360dialog account" autocomplete="off" value="${esc(ui.keyVal || '')}">
-        ${ui.keyError ? `<span class="err">${ui.keyError}</span>` : `<span class="hint">No 360dialog number yet? <a href="https://hub.360dialog.com" target="_blank" rel="noopener">Create one in 360dialog first ↗</a></span>`}
-      </div>
-    </div>
-    <div class="cm-foot"><button class="btn btn-ghost" data-act="back1">Back</button><button class="btn btn-primary" id="checkKey" data-act="check-key" ${ui.checking || !(ui.keyVal || '').trim() ? 'disabled' : ''}>${ui.checking ? '<span class="spinner"></span>Checking…' : 'Check key'}</button></div>`;
   }
   const taken = (a) => byAgent(a);
   return `${head('Number connected', 'Name it and pick who replies, so it’s ready to use.')}
@@ -529,7 +508,7 @@ function addTag(value, isNew) {
 }
 function chooseTag(i) { const { opts } = tagOptions(); const o = opts[i]; if (o) addTag(o.value, o.kind === 'create'); }
 document.addEventListener('focusin', (e) => { if (e.target.id === 'tagInput') { tagState.active = 0; renderTagMenu(); } });
-document.addEventListener('focusout', (e) => { if (e.target.id === 'tagInput') setTimeout(() => { if (document.activeElement?.id !== 'tagInput') { closeTagMenu(); if (ui.addingTag && !document.querySelector('#tagField:hover')) { ui.addingTag = false; refreshAll(); } } }, 150); });
+document.addEventListener('focusout', (e) => { if (e.target.id === 'tagInput') setTimeout(() => { if (document.activeElement?.id !== 'tagInput') { closeTagMenu(); } }, 150); });
 document.addEventListener('mousedown', (e) => { const b = e.target.closest('.tag-opt'); if (b) { e.preventDefault(); chooseTag(+b.dataset.tagidx); } });
 document.addEventListener('keydown', (e) => {
   if (e.target.id !== 'tagInput') return;
@@ -694,8 +673,6 @@ document.addEventListener('click', (e) => {
   const d = t.dataset;
   const r = route();
 
-  if (d.sec) { const k = d.sec; ui.collapsed.has(k) ? ui.collapsed.delete(k) : ui.collapsed.add(k); const w = document.querySelector(`[data-secwrap="${k}"]`); w.classList.toggle('collapsed', ui.collapsed.has(k)); t.setAttribute('aria-expanded', String(!ui.collapsed.has(k))); return; }
-  if (d.rep !== undefined && ui.moveCtx) { ui.moveCtx.replacement = d.rep; rerenderOverlayOnly(); return; }
   if (d.choice) {
     ui.choice = d.choice;
     document.querySelectorAll('.choice').forEach((b) => { const on = b.dataset.choice === d.choice; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
@@ -729,16 +706,12 @@ document.addEventListener('click', (e) => {
   if (d.assign) {
     const n = numbers.find((x) => x.id === d.num); n.agent = d.assign; closePicker(); refreshAll(); toast(`${d.assign} now replies on ${n.alias}`); return;
   }
-  if (d.move) { closePicker(); ui.mvDetails = false; ui.moveCtx = { agent: d.move, to: d.num, replacement: null }; ui.showCamps = false; if (route().name === 'move') renderOverlay(); else go('move'); return; }
+  if (d.move) { closePicker(); ui.mvDetails = false; ui.moveCtx = { agent: d.move, to: d.num, replacement: null }; if (route().name === 'move') renderOverlay(); else go('move'); return; }
   if (d.unassign) { const n = numbers.find((x) => x.id === d.unassign); const a = n.agent; n.agent = null; closePicker(); refreshAll(); toast(`${a} disconnected from ${n.alias}`); return; }
   if (d.closePicker !== undefined) { closePicker(); return; }
   if (d.filter) { ui.filter = d.filter; renderPage(); return; }
   if (d.tab) { go(`number/${r.a}${d.tab === 'connection' ? '/connection' : ''}`); return; }
   if (d.copy) { navigator.clipboard?.writeText(d.copy); toast('Copied'); return; }
-  if (d.color !== undefined) {
-    const n = numbers.find((x) => x.id === r.a); n.color = d.color || null; refreshAll(); flashSaved(); return;
-  }
-  if (d.unlabel) { const dd = ensureDraft(currentNum()); dd.labels = dd.labels.filter((l) => l !== d.unlabel); refreshAll(); return; }
   if (d.fix) {
     const n = numbers.find((x) => x.id === d.fix);
     const msg = { expired: 'Reconnected — sending resumed', verify: 'Synced from Meta — number is registered and ready', expiring: 'Access refreshed for 60 days', setup: '360dialog setup complete' }[n.issue] || 'Access refreshed';
@@ -783,7 +756,6 @@ document.addEventListener('click', (e) => {
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
     case 'close-bg': if (e.target === t) { if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
-    case 'back1': go('connect/1'); break;
     case 'check-key': {
       const v = ($('#apikey')?.value || '').trim();
       if (v.length < 8) { ui.keyError = v ? "That key doesn't look right. It's usually 30+ characters." : 'Paste your API key to continue.'; rerenderOverlayOnly(); return; }
@@ -796,7 +768,7 @@ document.addEventListener('click', (e) => {
       const alias = d.act === 'finish' ? ($('#newalias')?.value.trim() || 'Support UK') : '+44 7700 900123';
       const agent = d.act === 'finish' ? $('#newagent')?.value || null : null;
       if (agent) { const prev = byAgent(agent); if (prev) prev.agent = null; }
-      numbers.push({ createdAt: Date.now(), id: 'n' + Date.now(), alias, phone: '+44 7700 900123', provider: ui.choice === 'meta' ? 'Meta' : '360dialog', color: '#3B82F6', labels: [], agent, issue: null, quality: 'High', limit: 1000, verifiedName: 'Tars UK', pnid: '116064119799999', waba: '—', camps: [] });
+      numbers.push({ createdAt: Date.now(), id: 'n' + Date.now(), alias, phone: '+44 7700 900123', provider: ui.choice === 'meta' ? 'Meta' : '360dialog', labels: [], agent, issue: null, quality: 'High', limit: 1000, verifiedName: 'Tars UK', pnid: '116064119799999', waba: '—', camps: [] });
       ui.filter = 'all'; go(''); toast(`${alias} connected${agent ? ` · ${agent} replies on it` : ''}`);
       break;
     }
@@ -808,13 +780,6 @@ document.addEventListener('click', (e) => {
       toast(`${removed.alias} removed`, { label: 'Undo', run: () => { numbers.splice(idx, 0, removed); go(''); refreshAll(); toast(`${removed.alias} restored`); } });
       break;
     }
-    case 'goto-camps': {
-      ui.campsOpen = true;
-      const list = $('#campList'); if (list) list.classList.add('open');
-      const btn = document.querySelector('[data-act="camps-open"]'); if (btn) { btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true'); const l = btn.querySelector('.stat-link'); if (l) l.innerHTML = 'Hide' + I.chev; }
-      (list || btn)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      break;
-    }
     case 'camps-open': {
       ui.campsOpen = !ui.campsOpen;
       $('#campList').classList.toggle('open', ui.campsOpen);
@@ -822,8 +787,6 @@ document.addEventListener('click', (e) => {
       t.querySelector('.stat-link').innerHTML = (ui.campsOpen ? 'Hide' : 'View') + I.chev;
       break;
     }
-    case 'edit-name': ui.editName = true; ui.nameBefore = currentNum().alias; refreshAll(); { const i = $('#alias'); i.focus(); i.select(); } break;
-    case 'add-tag': ui.addingTag = true; refreshAll(); $('#tagInput')?.focus(); break;
     case 'mv-details': {
       ui.mvDetails = !ui.mvDetails;
       $('#mvDetails').classList.toggle('open', ui.mvDetails);
@@ -831,7 +794,6 @@ document.addEventListener('click', (e) => {
       t.innerHTML = (ui.mvDetails ? 'Hide details' : 'Show details') + I.chev;
       break;
     }
-    case 'toggle-camps': ui.showCamps = !ui.showCamps; rerenderOverlayOnly(); break;
     case 'do-move': {
       const { agent, to, replacement } = ui.moveCtx;
       const toN = numbers.find((n) => n.id === to); const fromN = byAgent(agent);
@@ -856,8 +818,6 @@ document.addEventListener('input', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'addlabel' && e.target.value) { const n = numbers.find((x) => x.id === route().a); n.labels.push(e.target.value); refreshAll(); flashSaved(); }
-  if (e.target.id === 'replacement') { ui.moveCtx.replacement = e.target.value; rerenderOverlayOnly(); }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
@@ -869,7 +829,6 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Enter' && e.target.id === 'apikey') $('[data-act="check-key"]').click();
 });
-function flashSaved() { const s = $('#saved'); if (s) { s.classList.remove('saving'); s.innerHTML = I.check + 'Saved'; } }
 
 // ---------- Prototype bar (collapsible, remembers state) ----------
 (function protoBar() {
@@ -886,5 +845,5 @@ function flashSaved() { const s = $('#saved'); if (s) { s.classList.remove('savi
   $('#protoClose').addEventListener('click', (e) => { e.stopPropagation(); set(false); });
 })();
 
-window.addEventListener('hashchange', () => { ui.justSaved = false; ui.editName = false; ui.addingTag = false; if (route().name !== 'move') ui.moveCtx = null; render(); });
+window.addEventListener('hashchange', () => { ui.justSaved = false; if (route().name !== 'move') ui.moveCtx = null; render(); });
 render();

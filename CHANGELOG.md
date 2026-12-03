@@ -17,6 +17,15 @@ against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 7. Alert links at full opacity — amber link now passes AA. → §6.2
 8. Closing a dialog with no numbers left returns to the empty state. → §7.1
 
+### Code cleanup
+
+Removed everything left over from earlier iterations — 194 unused CSS rules
+(old card, banner, diagram, swatch and left-accent alert variants), the
+colour-picker data and handler, the unreachable connect step 2, and dead
+handlers (name edit, collapsible sections, swap options). Verified with a
+before/after comparison of every element's computed style across 24 screens
+and states: no visual change.
+
 ### Added to HANDOFF
 
 Toast catalogue (§7.5), campaign placeholder page (§7.4), hover/focus
