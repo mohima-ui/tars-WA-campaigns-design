@@ -24,7 +24,6 @@ const I = {
 // ---------- Data ----------
 const AGENTS = ['Support Bot', 'Lead Qualifier', 'Payments Bot', 'FAQ Bot', 'Booking Agent'];
 const MAX_TAGS = 5;
-const WORKSPACE_LABELS = ['Support', 'Sales', 'Marketing', 'Finance', 'Onboarding', 'India', 'US'];
 
 const ISSUES = {
   expired: { status: 'cant', reason: 'Facebook access expired', fix: 'Reconnect', detail: 'Access ended on 28 Nov, so Meta stopped accepting messages from this number.', primary: 'Reconnect with Facebook', secondary: 'Why did this happen?' },
@@ -307,7 +306,7 @@ function drawerHTML(n, tab) {
         <div class="tag-wrap">
           <div class="tag-field" id="tagField">
             ${dr.labels.map((l) => `<span class="lchip">${esc(l)}<button aria-label="Remove tag ${esc(l)}" data-unlabel="${esc(l)}">${I.x}</button></span>`).join('')}
-            ${dr.labels.length < MAX_TAGS ? `<input id="tagInput" maxlength="30" autocomplete="off" placeholder="${dr.labels.length ? 'Add tag' : 'Choose or create a tag'}" aria-label="Add tag" role="combobox" aria-expanded="false" aria-controls="tagMenu">` : ''}
+            ${dr.labels.length < MAX_TAGS ? `<input id="tagInput" maxlength="30" autocomplete="off" placeholder="${dr.labels.length ? 'Add tag' : 'Type a tag, press Enter'}" aria-label="Add tag" role="combobox" aria-expanded="false" aria-controls="tagMenu">` : ''}
           </div>
           <div class="tag-menu" id="tagMenu" role="listbox" hidden></div>
           <span class="tag-hint">${dr.labels.length >= MAX_TAGS ? `Max ${MAX_TAGS} tags` : `${dr.labels.length} of ${MAX_TAGS}`}</span>
@@ -492,21 +491,18 @@ function currentNum() { return numbers.find((x) => x.id === route().a); }
 function tagOptions() {
   const n = currentNum(); const inp = $('#tagInput');
   const q = (inp?.value || '').trim();
-  const cur = draftOf(n).labels;
-  const pool = WORKSPACE_LABELS.filter((t) => !cur.some((l) => l.toLowerCase() === t.toLowerCase()));
-  const matches = pool.filter((t) => t.toLowerCase().includes(q.toLowerCase()));
-  const exists = q && [...WORKSPACE_LABELS, ...cur].some((t) => t.toLowerCase() === q.toLowerCase());
-  const opts = matches.map((t) => ({ kind: 'pick', value: t }));
-  if (q && !exists) opts.push({ kind: 'create', value: q });
-  return { opts, q };
+  const dup = q && draftOf(n).labels.some((l) => l.toLowerCase() === q.toLowerCase());
+  return { opts: q && !dup ? [{ kind: 'create', value: q }] : [], q, dup };
 }
+// Tags are created only — no ready-made list. The menu appears while typing.
 function renderTagMenu() {
   const menu = $('#tagMenu'); const inp = $('#tagInput'); if (!menu || !inp) return;
-  const { opts, q } = tagOptions();
-  tagState.active = Math.min(tagState.active, Math.max(opts.length - 1, 0));
-  menu.innerHTML = opts.length
-    ? `${!q ? '<div class="tag-menu-label">Workspace tags</div>' : ''}${opts.map((o, i) => `<button type="button" class="tag-opt ${i === tagState.active ? 'on' : ''}" role="option" data-tagidx="${i}">${o.kind === 'create' ? `<span class="tag-plus">${I.plus}</span>Create “<b>${esc(o.value)}</b>”` : `<span class="tag-dot"></span>${esc(o.value)}`}</button>`).join('')}`
-    : '<div class="tag-empty">No more tags. Type to create one.</div>';
+  const { opts, q, dup } = tagOptions();
+  if (!q) { closeTagMenu(); return; }
+  tagState.active = 0;
+  menu.innerHTML = dup
+    ? '<div class="tag-empty">Already added</div>'
+    : opts.map((o, i) => `<button type="button" class="tag-opt on" role="option" data-tagidx="${i}"><span class="tag-plus">${I.plus}</span>Create “<b>${esc(o.value)}</b>”</button>`).join('');
   menu.hidden = false; inp.setAttribute('aria-expanded', 'true');
 }
 function closeTagMenu() { const m = $('#tagMenu'); if (m) m.hidden = true; $('#tagInput')?.setAttribute('aria-expanded', 'false'); }
@@ -514,10 +510,8 @@ function addTag(value, isNew) {
   const n = currentNum(); const v = value.trim().slice(0, 30);
   const d = ensureDraft(n);
   if (!v || d.labels.length >= MAX_TAGS || d.labels.some((l) => l.toLowerCase() === v.toLowerCase())) return;
-  if (isNew) WORKSPACE_LABELS.push(v);
   d.labels.push(v); tagState.active = 0; ui.warnUnsaved = false;
   refreshAll();
-  if (isNew) toast(`Tag “${v}” created`);
   const inp = $('#tagInput'); if (inp) { inp.focus(); renderTagMenu(); }
 }
 function chooseTag(i) { const { opts } = tagOptions(); const o = opts[i]; if (o) addTag(o.value, o.kind === 'create'); }
@@ -656,7 +650,7 @@ function fillMenu(el) {
     el.innerHTML = `<div class="picker-label">SORT BY</div>${Object.entries(SORTS).map(([k, l]) => `<button class="picker-opt" data-sortopt="${k}" role="menuitemradio" aria-checked="${ui.sort === k}">${radio(ui.sort === k)}<span class="grow">${l}${k === 'status' ? '<span class="small">Most urgent first, grouped</span>' : ''}</span></button>`).join('')}`;
     return;
   }
-  const labels = [...new Set([...numbers.flatMap((n) => n.labels), ...WORKSPACE_LABELS])].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const labels = [...new Set(numbers.flatMap((n) => n.labels))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   const cnt = (f) => numbers.filter(f).length;
   const provs = [['', 'Any'], ['Meta', 'Meta'], ['360dialog', '360dialog']];
   const agents = [['', 'Any'], ['yes', 'Has an agent'], ['no', 'No agent']];
@@ -669,7 +663,7 @@ function fillMenu(el) {
     ${agents.map(([v, l]) => `<button class="picker-opt" data-agentopt="${v}">${radio(ui.agentF === v)}<span class="grow">${l}</span>${v ? `<span class="small">${cnt((n) => (v === 'yes' ? !!n.agent : !n.agent))}</span>` : ''}</button>`).join('')}
     <div class="picker-sep"></div>
     <div class="picker-label">TAGS</div>
-    ${labels.map((l) => `<button class="picker-opt" data-labelopt="${esc(l)}">${cbox(ui.labels.includes(l))}<span class="grow">${esc(l)}</span><span class="small">${cnt((n) => n.labels.includes(l))}</span></button>`).join('')}
+    ${labels.length ? '' : '<div class="tag-empty">No tags yet</div>'}${labels.map((l) => `<button class="picker-opt" data-labelopt="${esc(l)}">${cbox(ui.labels.includes(l))}<span class="grow">${esc(l)}</span><span class="small">${cnt((n) => n.labels.includes(l))}</span></button>`).join('')}
     ${any ? `<div class="picker-sep"></div><button class="picker-opt" data-clearfilters style="color:var(--primary);font-weight:500">Clear all filters</button>` : ''}`;
 }
 

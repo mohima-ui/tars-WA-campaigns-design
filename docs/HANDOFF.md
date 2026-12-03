@@ -131,7 +131,7 @@ Popover, 250 wide, max 440 tall, scrolls.
 |---|---|
 | Filter → PROVIDER | **Any** · Meta · 360dialog — radios; count on Meta / 360dialog (not on Any) |
 | Filter → AGENT | **Any** · Has an agent · No agent — radios; count on the two options (not on Any) |
-| Filter → TAGS | checkboxes, every workspace tag A–Z (incl. ones created this session), count each. A number matches if it has **any** ticked tag |
+| Filter → TAGS | checkboxes, every tag used on any number, A–Z (ignoring capitals), count each; none → "No tags yet". A number matches if it has **any** ticked tag |
 | Filter footer | "Clear all filters" (purple, only when a filter is on). Clears filters, **not** the search |
 | SORT BY | **Status** (sub-line "Most urgent first, grouped") · Name A–Z · Recently added · Daily limit · Most used |
 
@@ -384,19 +384,24 @@ Discard.
 
 ### 6.6 Tags
 
+**Created only — there is no ready-made tag list.** You type a tag and add it.
+
 | Part | Spec |
 |---|---|
-| Field | chips + inline input, 36 min tall, 8px radius; focus ring `#EDE6FA`. Input placeholder **purple** medium: "Choose or create a tag" (none yet) / "Add tag" |
+| Field | chips + inline input, 36 min tall, 8px radius; focus ring `#EDE6FA`. Placeholder **purple** medium: "Type a tag, press Enter" (no tags yet) / "Add tag" |
 | Chips | 12px, `#F6F5F5`, 1px `#E6E5E5`, × to remove |
-| Menu | opens on focus, 7px under the field (over the "N of 5" hint), max 220 tall, shadow 0 12px 28px rgba(24,18,38,.12); options have a 6px `#B4B4BB` dot; label 11px/600 `#62626C`: label "WORKSPACE TAGS" (hidden while typing), tags not on this number, filtered as you type. Nothing left (or the text matches a tag already on the number) → "No more tags. Type to create one." Option hover/active `#F5F2FB` |
-| Create | text that isn't a tag → **+ Create “VIP”** (curly quotes, value bold). Joins the workspace list (stays even if the draft is discarded); toast "Tag “VIP” created". Case-insensitive, no duplicates |
-| Keys | ↑ ↓ move (wrap) · Enter or comma add · Backspace on empty removes the last · Esc closes the menu and leaves the field |
+| Focus | nothing opens — no suggestions |
+| Typing | a menu appears 7px under the field with one option: **+ Create “VIP”** (curly quotes, value bold, `#F5F2FB` highlight). Same text already on this number (any case) → "Already added", nothing added |
+| Add | **Enter**, **comma**, or click **Create**. The menu closes; the input stays focused for the next tag |
+| Remove | × on a chip, or **Backspace** in an empty input (removes the last) |
 | Limits | staging's: **5 tags × 30 characters**. At 5 the input disappears. Clicking empty space in the field focuses the input |
-| Hint / counter | 11px `#9A9AA2` |
+| Hint / counter | "N of 5" / "Max 5 tags", 11px `#9A9AA2` |
 
-Tags are shared across the workspace: the menu lists every tag already used,
-and a created tag joins that list for every number. No tag colours — grey
-everywhere. No per-number colour either (staging's colour picker is gone).
+Tags are part of the panel's draft — they reach the table after **Save
+changes** (§6.5). No tag colours — grey everywhere. No per-number colour either
+(staging's colour picker is gone).
+
+*Staging had:* free-text tags with a colour each.
 
 ### 6.7 Connection tab
 Label/value rows (label 140, grey; value dark grey).
@@ -529,7 +534,6 @@ One at a time.
 | {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |
 | {name} removed + Undo → {name} restored | Remove number |
 | {name} connected[ · {agent} replies on it] | Connect → Done/Skip |
-| Tag “{tag}” created | new tag |
 | ⚠ Name can't be empty | Save with an empty name |
 | Reconnected — sending resumed · Synced from Meta — number is registered and ready · Access refreshed for 60 days · 360dialog setup complete · Access refreshed | fix buttons |
 

@@ -3,6 +3,16 @@
 Design changes for engineering. Newest first. Each entry says what changed
 against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
+## 2026-12-03 — WhatsApp Settings: tags are create-only
+
+### Changed in the design
+
+1. **No ready-made tags.** Tags are typed and created per number: the menu
+   only appears while typing, offering **+ Create “…”** (or "Already added").
+   Enter, comma or click adds. → HANDOFF §6.6
+2. Filter → Tags lists the tags actually used on numbers. → §3.3
+3. "Tag “…” created" toast removed. → §7.5
+
 ## 2026-12-03 — WhatsApp Settings: agent changes always confirm
 
 ### Changed in the design
