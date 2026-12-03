@@ -161,7 +161,7 @@ outside or ⋯ again closes.
 |---|---|
 | View details | opens the panel |
 | Copy number | copies; toast "Number copied" |
-| Copy API key | copies; toast "API key copied" — *staging has this*. Shown for Meta and 360dialog numbers |
+| Copy API key | opens **Copy the API key?** (§6.7) — *staging has this*. Shown for Meta and 360dialog numbers |
 | Check delivery | toast "Checking delivery…" (✓ icon), 900ms later "Delivery OK · {name} can send messages" (Working **and** Action needed) or error toast "Delivery failing · {reason}" (Can't send) — *staging has this* |
 | Remove number | red, under a divider → §7.2 |
 
@@ -422,7 +422,7 @@ card (1px `#ECEBEB`, 10px radius) with two rows, 12×14 padding, divider
 | Row | Spec |
 |---|---|
 | Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: **Restore to Tars** small primary button on the right (30 tall, accent `#632E9B`, white text), same layout as the API key row → opens **Point this number to Tars?** (below) |
-| 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → toast "API key copied · recorded in audit log" |
+| 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → opens **Copy the 360dialog API key?** (below) |
 
 Meta numbers don't have this section. In the sample data, Support IN delivers
 elsewhere.
@@ -445,6 +445,24 @@ Body 13px `#3B3B44`, line-height 1.6, the number bold. **Point to Tars**
 (primary) → state flips to "✓ Delivering to Tars", the button goes, toast
 "Incoming messages now deliver to Tars", back on the Connection tab. Cancel, ×,
 Esc, backdrop → back to the panel, nothing changed.
+
+**Copy the 360dialog API key?** — same frame, route `#/copykey`. Also opened by
+the row ⋯ menu's **Copy API key** (then over the list; title "Copy the API key?"
+for Meta numbers).
+
+```
+Copy the 360dialog API key?                                ×
+Support IN · +91 87921 49773
+
+This copies the live API key for +91 87921 49773 to your clipboard — it is
+never shown on screen. Anyone holding it can send and receive on this
+number, and the copy is recorded in your audit log.
+
+                                          Cancel   [ Copy key ]
+```
+
+**Copy key** (primary) → key copied, toast "API key copied · recorded in audit
+log", back where you were. Cancel, ×, Esc, backdrop → nothing copied.
 
 Sections "Connection" and "360dialog" have 13px/600 headings.
 
@@ -557,8 +575,8 @@ One at a time.
 | Toast | When |
 |---|---|
 | Synced from Meta | Sync now (the line then reads "just now") |
-| Number copied · API key copied · Copied | copy actions |
-| API key copied · recorded in audit log | Connection → Copy API key |
+| Number copied · Copied | copy actions |
+| API key copied · recorded in audit log | Copy the API key? → Copy key (Connection or row menu) |
 | Incoming messages now deliver to Tars | Point this number to Tars → Point to Tars |
 | Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
 | {agent} now replies on {name} · {agent} disconnected from {name} + Undo → Change undone | agent change (§4) |
@@ -620,6 +638,7 @@ stack.
 | `#/connect/1` · `#/connect/3` | Connect — choose · connected |
 | `#/agent` | Change / disconnect agent confirmation |
 | `#/restore` | Point this number to Tars confirmation |
+| `#/copykey` | Copy the API key confirmation |
 | `#/move` | Move agent |
 | `#/remove/:id` | Remove number |
 | `#/campaign/:slug/:numberId` | Campaign page placeholder |
