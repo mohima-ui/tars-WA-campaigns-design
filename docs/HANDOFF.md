@@ -74,7 +74,8 @@ grows a fourth status.
 
 | Part | Spec |
 |---|---|
-| Shell | Tars icon rail 52 (`#FCFCFC`, logo tile `#F5A23B`, avatar "M" on `#2C8C9C`) + Settings sidebar 168 (**white**): ACCOUNT (Profile) · WORKSPACE (Organization, Privacy, Reports, Integrations, Billing, Audit log) · CHANNELS (WhatsApp, active `#F1ECFB` / `#632E9B`). Page `#FCFCFC` |
+| Page title | "WhatsApp · Tars (redesign prototype)" (browser tab) |
+| Shell | Tars icon rail 52 (`#FCFCFC`, logo tile `#F5A23B`; icons Inbox · Campaigns · Contacts / Agents · Knowledge · Tools / Analytics; bottom "Toggle panel" and avatar "M" on `#2C8C9C`) + Settings sidebar 168 (**white**): ACCOUNT (Profile) · WORKSPACE (Organization, Privacy, Reports, Integrations, Billing, Audit log) · CHANNELS (WhatsApp, active `#F1ECFB` / `#632E9B`). Page `#FCFCFC` |
 | Title | "WhatsApp", 20px semibold. Under it, 13px `#62626C`: "Numbers your agents reply on and your campaigns send from." |
 | Sync | "Synced from Meta 2 min ago · **Sync now**" — 12px text, "Sync now" a purple link. *Staging had a "Sync from Meta" button* |
 | Connect | **+ Connect number**, primary, 36 tall, `#632E9B`, hover `#52267F` |
@@ -118,7 +119,7 @@ heading rows (staging has none either).
 Dark `#1F1F24`, 260 wide, 8px radius, 10×12 padding, 12px `#EDEDF0`, shadow
 0 8px 24px rgba(0,0,0,.18), centred 8px **above** the pill with a 6px arrow; fades in 120ms rising 4px. Content: bold
 reason (white, 600), the full detail sentence (§6.2, wraps to 2–3 lines), then the fix in
-`#C9B3EE`: "Reconnect →" · "Verify in Meta →" · "Refresh access →" · "Finish
+`#C9B3EE` (500): "Reconnect →" · "Verify in Meta →" · "Refresh access →" · "Finish
 setup →". The tooltip is informational — it isn't clickable; the row click
 opens the panel. Hover and keyboard focus (pill is focusable). Working: none,
 except no agent → "**Ready — no agent assigned**" / "Assign an agent so
@@ -178,7 +179,8 @@ Popover 280 wide, search field at the top ("Search agents").
 | (divider) | **Disconnect agent**, red — only if the number has one |
 
 - The search field is focused on open and filters options by name **and**
-  sub-line (typing a number name finds the agent on it); group labels stay.
+  sub-line (typing a number name finds the agent on it); group labels stay,
+  "Disconnect agent" hides too if it doesn't match. No "no results" state.
   Clicking CURRENT just closes. Opens 6px under the box, kept inside the
   window; 120ms pop.
 Same rule in the **table** and the **panel** — an agent change never happens
@@ -229,7 +231,8 @@ came from, nothing changed.
 **Dialogs over the panel.** Change agent, Disconnect, Move agent and Remove
 opened from the panel appear **on top of it** — the panel stays in place under
 a lighter scrim (`rgba(24,18,38,.18)` over the panel's own), and doesn't slide
-again when the dialog closes. Opened from the table, they sit over the list.
+again when the dialog closes; underneath it is `aria-hidden` and can't be
+clicked. Opened from the table, they sit over the list.
 
 ---
 
@@ -302,7 +305,8 @@ the text (30px).
 
 **Fix buttons** (alert button, and Refresh access / Update key on the
 Connection tab) clear the issue and toast: expired "Reconnected — sending
-resumed" · verify "Synced from Meta — number is registered and ready" ·
+resumed" · verify "Synced from Meta — number is registered and ready" (also sets
+quality High and daily limit 1,000) ·
 expiring "Access refreshed for 60 days" · setup "360dialog setup complete" ·
 no issue "Access refreshed". **WhatsApp Manager ↗** opens
 `business.facebook.com/wa/manage/phone-numbers/` in a new tab.
@@ -368,10 +372,14 @@ Name and Tags are a **draft** until saved (Agent confirms on its own, §4). Foot
 - Name is trimmed on save; empty name → error toast "Name can't be empty",
   nothing saved.
 - Switching tabs (or any navigation) clears "✓ All changes saved" at once.
-- The draft is kept per number until ×/scrim/Esc (guarded), Discard or Save.
-  Switching tabs keeps it; leaving another way (Remove, a campaign link, the
-  URL) isn't guarded, and coming back to the number shows the draft again with
-  "Unsaved changes". Enter in Name leaves the field.
+- There is **one draft at a time**. It lasts until ×/scrim/Esc (guarded),
+  Discard or Save. Switching tabs keeps it; leaving another way (Remove, a
+  campaign link, the URL) isn't guarded, and coming back to the same number
+  shows the draft again with "Unsaved changes" — unless another number was
+  edited in between, which replaces it. Enter in Name leaves the field.
+- After the red warning, typing in Name or adding a tag turns it back to amber
+  "Unsaved changes" (removing a tag doesn't). Discard also clears "✓ All
+  changes saved"; while saving, Discard is disabled too.
 
 *Staging had:* Agent applied instantly and **silently** ("Changes apply right away") while Name
 and Tags waited for Save, and "All changes saved" showed next to an active
@@ -386,9 +394,9 @@ Discard.
 | Field | a **chip input**, bordered like the Name input: min 36 tall, 4×8 padding, 8px radius, 1px `#DEDCDC`; purple edge + 3px `#EDE6FA` ring when focused. Chips, then a text input filling the rest. Clicking anywhere in the field focuses the input |
 | Chips | 12px, `#F6F5F5`, 1px `#E6E5E5`, × to remove |
 | Placeholder | "Add tags" — purple 13px/500. Hidden as soon as the field is focused; back when you leave it empty |
-| Typing | **Press Enter ↵** appears at the right of the input — purple 11.5px/500 with an enter icon; clicking it also adds. Same text already on the number (any case) → grey "Already added", nothing added |
-| Add | **Enter** or **comma**. The input stays focused for the next tag |
-| Remove | × on a chip, or **Backspace** in an empty input (removes the last) |
+| Typing | **Press Enter ↵** appears at the right of the input — purple 11.5px/500 with an enter icon; clicking it also adds. Same text already on the number (any case) → "Already added" in `#62626C` (disabled), nothing added |
+| Add | **Enter** or **comma** (a comma can't be part of a tag). The input stays focused for the next tag — except after the 5th, when the input goes away |
+| Remove | × on a chip (focus leaves the field), or **Backspace** in an empty input (removes the last) |
 | Esc | clears what's typed and leaves the field |
 | Limits | staging's: **5 tags × 30 characters**. At 5 the input disappears |
 | Hint | "N of 5" / "Max 5 tags" under the field, 11px `#9A9AA2` |
@@ -416,11 +424,12 @@ card (1px `#ECEBEB`, 10px radius) with two rows, 12×14 padding, divider
 
 | Row | Spec |
 |---|---|
-| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). Button on the right (30 tall), same layout as the API key row: when elsewhere **Restore to Tars** (primary, accent `#632E9B`); when already delivering to Tars **Re-apply anyway** (secondary) — both open **Point this number to Tars?** (below) |
+| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **(!) Delivering elsewhere** — circle with "!" (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). Button on the right (30 tall), same layout as the API key row: when elsewhere **Restore to Tars** (primary, accent `#632E9B`); when already delivering to Tars **Re-apply anyway** (secondary) — both open **Point this number to Tars?** (below) |
 | 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → opens **Copy the 360dialog API key?** (below) |
 
 Meta numbers don't have this section. In the sample data, Support IN delivers
-elsewhere.
+elsewhere; every other 360dialog number (incl. newly connected ones) shows
+"✓ Delivering to Tars" + **Re-apply anyway**.
 
 **Point this number to Tars?** — confirmation over the panel (460 wide, same
 frame as the other dialogs, route `#/restore`):
@@ -459,7 +468,8 @@ number, and the copy is recorded in your audit log.
 **Copy key** (primary) → key copied, toast "API key copied · recorded in audit
 log", back where you were. Cancel, ×, Esc, backdrop → nothing copied.
 
-Sections "Connection" and "360dialog" have 13px/600 headings.
+Headings "Connection", "Manage connection" (360dialog only) and "Remove number"
+(red) are 13px/600.
 
 **Remove number** card: `#FFF8F7`, 1px `#F3D2CE`, 12px radius, 16 padding. Title red;
 text (`#62626C`) "Disconnects {agent} and pauses **N campaign(s)**. Approved
@@ -509,6 +519,7 @@ One modal, 600 wide, centred.
 | Connected | title "Number connected" / "Name it and pick who replies, so it’s ready to use." Green card (30px `#1B7340` disc, white ✓): **+44 7700 900123** and "Verified name: Tars UK · {Meta / 360dialog}". Inputs 40 tall; the Agent select shows its placeholder in `#6B6B74`. **Name** (placeholder "e.g. Support UK", hint "Only your team sees this. Customers see the verified name.") and **Agent** — a select: "Choose an agent (optional)", then each agent, taken ones as "{agent} — moves from {number}"; hint "You can change both later." Skip · **Done** |
 | Done | blank name → "Support UK". A taken agent moves **without** the Move dialog (prototype shortcut — production should confirm). Toast "{name} connected" (+ " · {agent} replies on it"). Tab resets to All |
 | Skip | name = the phone number, no agent |
+| New number data | phone +44 7700 900123, verified name Tars UK, quality High, limit 1,000, phone number ID 116064119799999, business account "—" |
 | Close | ×, Cancel, Esc, backdrop → the list (or the empty state if there are no numbers) |
 
 The new number lands pinned at the top with **New** — above the sort, still
@@ -541,8 +552,9 @@ CAMPAIGNS THAT WILL BE PAUSED
 Every paused campaign is listed (no cap). Singular: "1 campaign sending from
 it will be paused". Confirm (solid `#C23A2C`) → toast "{name} removed" +
 **Undo** (6s, back in the same position; then "{name} restored"). Last number
-removed → empty state. Cancel, × and Esc go to the list (also when opened from
-the Connection tab).
+removed → empty state. Undo always lands on the list. Cancel, ×, Esc and the
+backdrop go back where it was opened from: the panel (Connection tab, panel
+kept underneath) or the list (row ⋯ menu).
 
 ### 7.3 Empty state
 Dashed card (14px radius): chat icon on `#F1ECFB`, "Connect your first WhatsApp number" (18px/600),
@@ -604,7 +616,9 @@ One at a time.
 | Table row | `#FBFAFA` |
 | Agent box | edge `#CFCDCD` |
 | Icon buttons | `#F3F2F2` |
-| Picker / menu option | `#F5F4F4` (tag option `#F5F2FB`; row-menu Remove `#FEF3F2`) |
+| Picker / menu option | `#F5F4F4` (row-menu Remove `#FEF3F2`) |
+| Rows per page, form selects | edge `#CFCDCD` |
+| Links | Move "Show details" `#6B3A04` (amber state); "Back to …" turns purple; "connect one" `#52267F` |
 | Secondary button | `#FAF9F9`; primary `#52267F` |
 | Connect card | edge `#CFCDCD`; selected purple edge + ring, `#FCFAFF`, title purple, divider `#E6DCF5` |
 | Field hint links | purple, underlined |
@@ -654,6 +668,12 @@ directly uses Promotions as the target.
   Choose step.
 - "Sync now" changes the time to "just now" until the next re-render.
 - Fake data: API key copies as `D360-` + last 8 of the phone number ID.
+- Unreachable leftovers in code (don't build): "Paste your API key to continue.",
+  a plain "Continue" button and `#/connect/2` (no provider chosen), and the copy
+  title "Copy the API key?" for non-360dialog numbers.
+- Prototype state bar links hover `#34343C`.
+- Removing a number from a dialog: the solid red button has no pressed colour
+  (only the panel card's button goes `#99281C`).
 - Connect → Done with an agent that's on another number moves it silently.
   **Build it with the Move agent confirmation (§5)**, same as everywhere else.
 
@@ -687,6 +707,11 @@ directly uses Promotions as the target.
   `role="menu"`, connect cards `role="radio"`, alerts `role="status"`. Remove,
   Change/Disconnect agent, Point to Tars and Copy key dialogs are
   `role="alertdialog"`; Connect and Move are `role="dialog"`.
+- Labels: "Close" on every ×, "Copy number", "Copy ID", "Remove tag {tag}",
+  search "Search numbers" (placeholder "Search numbers or tags"), "Search
+  agents", "Rows per page", tab list "Filter by status", the panel `<aside>`
+  "Number details", connect cards' group "Provider", "Show / Hide prototype
+  states", "Toggle panel", "Collapse sidebar", avatar "Account".
 - Status tooltips open on keyboard focus too; the pill wrapper is labelled
   "{Status}: {reason}". The tag input is labelled "Add tags" and described by
   its "Press Enter" hint (`aria-describedby`); Sort options are
@@ -728,11 +753,14 @@ app.js
   render()        renderPage() the page + renderOverlay() panel/modals; campaignPage(), emptyState()
   toast()         toasts (msg, action, isError)
   fillMenu()      Filter / Sort menu contents; openRepPicker() the "connect one" picker
-  ensureDraft()   draft per number (Name + Tags)
+  ensureDraft()   the single draft (Name + Tags; also carries an unused `agent` field)
   panelUnder()    keeps the panel visible under a dialog opened from it
   renderOverlay() also renders Point this number to Tars (case 'do-restore') and
                   Copy the API key (case 'do-copykey')
   protoBar        prototype state bar (prototype only)
+  helpers         route()/go(), refreshAll(), rerenderOverlayOnly(), closePicker(),
+                  closeTagMenu(), updateFoot(), currentNum(), reasonOf(), byAgent(),
+                  slug(), tagState
 serve.py          local server, caching off
 docs/AUDIT.md     what was wrong on staging
 CHANGELOG.md      changes for engineering, newest first
