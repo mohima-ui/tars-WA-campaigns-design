@@ -421,11 +421,30 @@ card (1px `#ECEBEB`, 10px radius) with two rows, 12×14 padding, divider
 
 | Row | Spec |
 |---|---|
-| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: **Restore to Tars** small primary button on the right (30 tall, accent `#632E9B`, white text), same layout as the API key row → state flips to "Delivering to Tars", button goes, toast "Incoming messages now deliver to Tars" |
+| Incoming messages | label `#3B3B44` 13px, the state under it, 12px/500 with an icon: **ⓘ Delivering elsewhere** (`#8A4B06`) or **✓ Delivering to Tars** (`#1B7340`). When elsewhere: **Restore to Tars** small primary button on the right (30 tall, accent `#632E9B`, white text), same layout as the API key row → opens **Point this number to Tars?** (below) |
 | 360dialog API key | label + "Never shown on screen. Copies are recorded in your audit log." (12px `#62626C`); **Copy API key** secondary button on the right → toast "API key copied · recorded in audit log" |
 
 Meta numbers don't have this section. In the sample data, Support IN delivers
 elsewhere.
+
+**Point this number to Tars?** — confirmation over the panel (460 wide, same
+frame as the other dialogs, route `#/restore`):
+
+```
+Point this number to Tars?                                ×
++91 87921 49773 · via 360dialog
+
+Incoming messages to +91 87921 49773 will be delivered to Tars. If another
+system is receiving them today, that stops. Sending is unaffected, and you
+can do this again at any time.
+
+                                      Cancel   [ Point to Tars ]
+```
+
+Body 13px `#3B3B44`, line-height 1.6, the number bold. **Point to Tars**
+(primary) → state flips to "✓ Delivering to Tars", the button goes, toast
+"Incoming messages now deliver to Tars", back on the Connection tab. Cancel, ×,
+Esc, backdrop → back to the panel, nothing changed.
 
 Sections "Connection" and "360dialog" have 13px/600 headings.
 
@@ -540,7 +559,7 @@ One at a time.
 | Synced from Meta | Sync now (the line then reads "just now") |
 | Number copied · API key copied · Copied | copy actions |
 | API key copied · recorded in audit log | Connection → Copy API key |
-| Incoming messages now deliver to Tars | Connection → Restore delivery to Tars |
+| Incoming messages now deliver to Tars | Point this number to Tars → Point to Tars |
 | Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
 | {agent} now replies on {name} · {agent} disconnected from {name} + Undo → Change undone | agent change (§4) |
 | {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |
@@ -600,6 +619,7 @@ stack.
 | `#/number/:id` · `…/connection` | Panel — Overview · Connection |
 | `#/connect/1` · `#/connect/3` | Connect — choose · connected |
 | `#/agent` | Change / disconnect agent confirmation |
+| `#/restore` | Point this number to Tars confirmation |
 | `#/move` | Move agent |
 | `#/remove/:id` | Remove number |
 | `#/campaign/:slug/:numberId` | Campaign page placeholder |

@@ -793,3 +793,6 @@ a.btn { text-decoration: none; }
 .mc-split .btn { flex: none; }
 
 .mc-text .mc-state { font-size: 12px; margin-top: 1px; }
+
+.rs-text { margin: 0; color: var(--text-2); line-height: 1.6; }
+.rs-text b { font-weight: 600; color: var(--text); }

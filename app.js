@@ -245,11 +245,19 @@ function renderOverlay() {
   if (r.name === 'number') {
     const n = numbers.find((x) => x.id === r.a);
     if (!n) { ov.innerHTML = ''; return; }
-    const back = ['agent', 'move', 'remove'].includes(lastRouteName);
+    const back = ['agent', 'move', 'remove', 'restore'].includes(lastRouteName);
     ov.innerHTML = `<div class="scrim${back ? ' still' : ''}" data-act="close"></div>${drawerHTML(n, r.b === 'connection' ? 'connection' : 'overview').replace('<aside class="drawer"', back ? '<aside class="drawer still"' : '<aside class="drawer"')}`;
   } else if (r.name === 'connect') {
     ov.innerHTML = `<div class="scrim"></div><div class="modal-wrap" data-act="close-bg"><div class="modal modal-sm" role="dialog" aria-modal="true">${connectHTML(+r.a === 3 ? 3 : 1)}</div></div>`;
     const inp = $('#apikey'); if (inp && (r.a !== '1' || ui.choice === '360')) inp.focus({ preventScroll: true });
+  } else if (r.name === 'restore') {
+    const c = ui.restoreCtx; const n = c && numbers.find((x) => x.id === c.num);
+    if (!n) { ov.innerHTML = ''; return; }
+    ov.innerHTML = `${panelUnder(c.ret)}${DIALOG}<div class="modal modal-sm mv-modal" role="alertdialog" aria-modal="true" aria-labelledby="rsTitle">
+      <div class="cm-head"><div><h2 id="rsTitle">Point this number to Tars?</h2><p>${n.phone} · via ${n.provider}</p></div><button class="icon-btn" aria-label="Close" data-act="close">${I.x}</button></div>
+      <div class="cm-body"><p class="rs-text">Incoming messages to <b>${n.phone}</b> will be delivered to Tars. If another system is receiving them today, that stops. Sending is unaffected, and you can do this again at any time.</p></div>
+      <div class="cm-foot"><button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-primary" data-act="do-restore">Point to Tars</button></div>
+    </div></div>`;
   } else if (r.name === 'agent') {
     const c = ui.agentCtx; const n = c && numbers.find((x) => x.id === c.num);
     if (!n || !n.agent) { ov.innerHTML = ''; return; }
@@ -781,6 +789,7 @@ document.addEventListener('click', (e) => {
   switch (d.act) {
     case 'connect': ui.keyError = ''; ui.choice = 'meta'; ui.keyVal = ''; go('connect/1'); break;
     case 'close':
+      if (route().name === 'restore') { const b = ui.restoreCtx?.ret || ''; ui.restoreCtx = null; go(b); break; }
       if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); break; }
       if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); break; }
       if (route().name === 'move' && ui.moveReturn) { const back = ui.moveReturn; ui.moveReturn = null; ui.moveCtx = null; go(back); break; }
@@ -806,10 +815,16 @@ document.addEventListener('click', (e) => {
       }, 400);
       break;
     }
-    case 'restore-delivery': { const n = currentNum(); n.delivery = 'tars'; refreshAll(); toast('Incoming messages now deliver to Tars'); break; }
+    case 'restore-delivery': { const n = currentNum(); ui.restoreCtx = { num: n.id, ret: location.hash.slice(2) }; go('restore'); break; }
+    case 'do-restore': {
+      const c = ui.restoreCtx; const n = numbers.find((x) => x.id === c.num);
+      n.delivery = 'tars'; ui.restoreCtx = null; go(c.ret);
+      toast('Incoming messages now deliver to Tars');
+      break;
+    }
     case 'copy-key': { const n = currentNum(); navigator.clipboard?.writeText('D360-' + n.pnid.slice(-8)); toast('API key copied · recorded in audit log'); break; }
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
-    case 'close-bg': if (e.target === t) { if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); } else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
+    case 'close-bg': if (e.target === t) { if (route().name === 'restore') { const b = ui.restoreCtx?.ret || ''; ui.restoreCtx = null; go(b); } else if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); } else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
     case 'check-key': {
       const v = ($('#apikey')?.value || '').trim();
@@ -885,6 +900,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (document.querySelector('.picker')) closePicker();
     else if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); }
+    else if (route().name === 'restore') { const b = ui.restoreCtx?.ret || ''; ui.restoreCtx = null; go(b); }
     else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); }
     else if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); }
     else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); }

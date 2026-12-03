@@ -11,6 +11,8 @@ against **staging** and where the full spec lives in `docs/HANDOFF.md`.
    messages* (Delivering elsewhere → small **Restore to Tars** button) and *360dialog
    API key* (never shown; **Copy API key**, copies recorded in the audit log).
    Replaces the "Open ↗ 360dialog Hub" placeholder. → HANDOFF §6.7
+2. **Restore to Tars** asks first: *Point this number to Tars?* (over the
+   panel) with staging's explanation; **Point to Tars** confirms. → §6.7
 
 ## 2026-12-03 — WhatsApp Settings: tags are create-only
 
