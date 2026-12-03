@@ -768,3 +768,7 @@ a.btn { text-decoration: none; }
 .tag-field.tag-row .tag-add-btn { height: 24px; }
 .tag-field.tag-row .tag-input-wrap { flex: 1 1 120px; min-width: 120px; max-width: none; height: 26px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
 .tag-field.tag-row .tag-input-wrap input { height: 26px; font-size: 13px; padding: 0 2px; }
+
+/* chip input: field is always a text box; placeholder in accent */
+.tag-field.tag-row { cursor: text; }
+.tag-field.tag-row .tag-input-wrap input::placeholder { color: var(--primary); font-weight: 500; opacity: 1; }

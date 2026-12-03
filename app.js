@@ -307,9 +307,7 @@ function drawerHTML(n, tab) {
         <div class="tag-wrap">
           <div class="tag-field tag-row" id="tagField">
             ${dr.labels.map((l) => `<span class="lchip">${esc(l)}<button aria-label="Remove tag ${esc(l)}" data-unlabel="${esc(l)}">${I.x}</button></span>`).join('')}
-            ${dr.labels.length >= MAX_TAGS ? '' : ui.tagTyping
-              ? `<span class="tag-input-wrap"><input id="tagInput" maxlength="30" autocomplete="off" placeholder="Tag name" aria-label="New tag" aria-describedby="tagEnter"><button type="button" class="tag-enter" id="tagEnter" hidden>Press Enter${I.enter}</button></span>`
-              : `<button type="button" class="tag-add-btn" data-act="tag-type">${I.plus}Add tags</button>`}
+            ${dr.labels.length >= MAX_TAGS ? '' : `<span class="tag-input-wrap"><input id="tagInput" maxlength="30" autocomplete="off" placeholder="Add tags" aria-label="Add tags" aria-describedby="tagEnter"><button type="button" class="tag-enter" id="tagEnter" hidden>Press Enter${I.enter}</button></span>`}
           </div>
           <span class="tag-hint">${dr.labels.length >= MAX_TAGS ? `Max ${MAX_TAGS} tags` : `${dr.labels.length} of ${MAX_TAGS}`}</span>
         </div>
@@ -496,6 +494,7 @@ function tagOptions() {
   const dup = q && draftOf(n).labels.some((l) => l.toLowerCase() === q.toLowerCase());
   return { opts: q && !dup ? [{ kind: 'create', value: q }] : [], q, dup };
 }
+document.addEventListener('click', (e) => { if (e.target.id === 'tagField') $('#tagInput')?.focus(); });
 // Tags are created only. While typing, "Press Enter ↵" shows inside the field.
 function renderTagMenu() {
   const inp = $('#tagInput'); const hint = $('#tagEnter'); if (!inp || !hint) return;
@@ -522,7 +521,6 @@ document.addEventListener('focusout', (e) => {
     const inp = $('#tagInput');
     if (document.activeElement?.id === 'tagInput') return;
     closeTagMenu();
-    if (ui.tagTyping && (!inp || !inp.value.trim())) { ui.tagTyping = false; refreshAll(); }
   }, 150);
 });
 document.addEventListener('mousedown', (e) => { const b = e.target.closest('#tagEnter'); if (b && !b.disabled) { e.preventDefault(); chooseTag(0); } });
@@ -533,7 +531,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); tagState.active = (tagState.active - 1 + opts.length) % Math.max(opts.length, 1); renderTagMenu(); }
   else if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (opts.length) chooseTag(tagState.active); }
   else if (e.key === 'Backspace' && !e.target.value) { const d = ensureDraft(currentNum()); if (d.labels.length) { d.labels.pop(); refreshAll(); $('#tagInput')?.focus(); } }
-  else if (e.key === 'Escape') { e.stopPropagation(); e.target.value = ''; ui.tagTyping = false; refreshAll(); }
+  else if (e.key === 'Escape') { e.stopPropagation(); e.target.value = ''; closeTagMenu(); e.target.blur(); }
 }, true);
 document.addEventListener('input', (e) => { if (e.target.id === 'tagInput') { tagState.active = 0; renderTagMenu(); } });
 
@@ -794,7 +792,6 @@ document.addEventListener('click', (e) => {
       }, 400);
       break;
     }
-    case 'tag-type': ui.tagTyping = true; refreshAll(); $('#tagInput')?.focus(); break;
     case 'discard': ui.draft = null; ui.warnUnsaved = false; ui.justSaved = false; refreshAll(); break;
     case 'close-bg': if (e.target === t) { if (route().name === 'remove' && ui.removeReturn) { const b = ui.removeReturn; ui.removeReturn = null; go(b); } else if (route().name === 'agent') { const b = ui.agentCtx?.ret || ''; ui.agentCtx = null; go(b); } else if (route().name === 'move' && ui.moveReturn) { const b = ui.moveReturn; ui.moveReturn = null; go(b); } else go(numbers.length ? '' : 'empty'); } break;
     case 'continue': if (ui.choice === 'meta') go('connect/3'); else if (ui.choice === '360') { ui.keyError = ''; go('connect/2'); } break;
@@ -896,5 +893,5 @@ document.addEventListener('keydown', (e) => {
   $('#protoClose').addEventListener('click', (e) => { e.stopPropagation(); set(false); });
 })();
 
-window.addEventListener('hashchange', () => { ui.justSaved = false; ui.tagTyping = false; if (route().name !== 'move') ui.moveCtx = null; render(); });
+window.addEventListener('hashchange', () => { ui.justSaved = false; if (route().name !== 'move') ui.moveCtx = null; render(); });
 render();

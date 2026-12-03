@@ -388,15 +388,14 @@ Discard.
 
 | Part | Spec |
 |---|---|
-| Field | bordered box like the Name input: min 36 tall, 4×8 padding, 8px radius, 1px `#DEDCDC`; purple edge + 3px `#EDE6FA` ring while typing. Holds the chips and, at the end, **+ Add tags** |
+| Field | a **chip input**, bordered like the Name input: min 36 tall, 4×8 padding, 8px radius, 1px `#DEDCDC`; purple edge + 3px `#EDE6FA` ring when focused. Chips, then a text input filling the rest. Clicking anywhere in the field focuses the input |
 | Chips | 12px, `#F6F5F5`, 1px `#E6E5E5`, × to remove |
-| + Add tags | small button **inside the field**: 24 tall, dashed 1px `#C9B8EC`, `#FBF9FF`, 6px radius, purple 12px/500 with a + icon; hover `#F4EFFC` / `#B79BE6` |
-| Click it | the button goes away and a borderless text input takes its place, focused (placeholder "Tag name", `#9A9AA2`) |
+| Placeholder | "Add tags" — purple 13px/500 |
 | Typing | **Press Enter ↵** appears at the right of the input — purple 11.5px/500 with an enter icon; clicking it also adds. Same text already on the number (any case) → grey "Already added", nothing added |
-| Add | **Enter** or **comma**. The input stays open for the next tag |
+| Add | **Enter** or **comma**. The input stays focused for the next tag |
 | Remove | × on a chip, or **Backspace** in an empty input (removes the last) |
-| Back to the button | **Esc**, or leaving the input while it's empty |
-| Limits | staging's: **5 tags × 30 characters**. At 5 the button disappears |
+| Esc | clears what's typed and leaves the field |
+| Limits | staging's: **5 tags × 30 characters**. At 5 the input disappears |
 | Hint | "N of 5" / "Max 5 tags" under the field, 11px `#9A9AA2` |
 
 Tags are part of the panel's draft — they reach the table after **Save
