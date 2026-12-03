@@ -641,9 +641,6 @@ function openRowMenu(numId, anchor) {
   const item = (act, label, icon, cls = '') => `<button class="picker-opt ${cls}" role="menuitem" data-rowact="${act}" data-num="${numId}"><span class="rm-ic">${icon}</span><span class="grow">${label}</span></button>`;
   el.innerHTML = `
     ${item('view', 'View details', '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>')}
-    ${item('copy-number', 'Copy number', I.copy)}
-    ${item('copy-key', 'Copy API key', I.key)}
-    ${item('check', 'Check delivery', '<svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>')}
     <div class="picker-sep"></div>
     ${item('remove', 'Remove number', '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>', 'danger-opt')}`;
   document.body.appendChild(el);
@@ -655,16 +652,7 @@ function openRowMenu(numId, anchor) {
 function rowAction(act, n) {
   closePicker();
   if (act === 'view') go('number/' + n.id);
-  else if (act === 'copy-number') { navigator.clipboard?.writeText(n.phone); toast('Number copied'); }
-  else if (act === 'copy-key') { ui.copyCtx = { num: n.id, ret: '' }; go('copykey'); }
-  else if (act === 'check') {
-    toast('Checking delivery…');
-    setTimeout(() => {
-      const st = statusOf(n);
-      if (st === 'cant') toast(`Delivery failing · ${ISSUES[n.issue].reason}`, null, true);
-      else toast(`Delivery OK · ${n.alias} can send messages`);
-    }, 900);
-  } else if (act === 'remove') go('remove/' + n.id);
+  else if (act === 'remove') go('remove/' + n.id);
 }
 
 // ---------- Filter menus ----------

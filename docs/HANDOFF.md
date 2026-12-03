@@ -153,16 +153,13 @@ Popover, 250 wide, max 440 tall, scrolls.
   reads "Showing 0–0 of 0".
 
 ### 3.4 Row ⋯ menu
-200 wide; items 13px `#3B3B44` with an icon each (eye, copy, key, send, trash).
+200 wide; two items, 13px `#3B3B44` with an icon each (eye, trash).
 The ⋯ is labelled "More actions for {name}". Opens under the ⋯ right-aligned to it, flips up if no room. Click
 outside or ⋯ again closes.
 
 | Item | Does |
 |---|---|
 | View details | opens the panel |
-| Copy number | copies; toast "Number copied" |
-| Copy API key | opens **Copy the API key?** (§6.7) — *staging has this*. Shown for Meta and 360dialog numbers |
-| Check delivery | toast "Checking delivery…" (✓ icon), 900ms later "Delivery OK · {name} can send messages" (Working **and** Action needed) or error toast "Delivery failing · {reason}" (Can't send) — *staging has this* |
 | Remove number | red, under a divider → §7.2 |
 
 ---
@@ -447,9 +444,8 @@ toast "Incoming messages now deliver to Tars" (or "Delivery to Tars re-applied"
 when it already was), back on the Connection tab. Cancel, ×,
 Esc, backdrop → back to the panel, nothing changed.
 
-**Copy the 360dialog API key?** — same frame, route `#/copykey`. Also opened by
-the row ⋯ menu's **Copy API key** (then over the list; title "Copy the API key?"
-for Meta numbers).
+**Copy the 360dialog API key?** — same frame, route `#/copykey`. Only from
+here — the key can't be copied from the table.
 
 ```
 Copy the 360dialog API key?                                ×
@@ -576,10 +572,9 @@ One at a time.
 | Toast | When |
 |---|---|
 | Synced from Meta | Sync now (the line then reads "just now") |
-| Number copied · Copied | copy actions |
-| API key copied · recorded in audit log | Copy the API key? → Copy key (Connection or row menu) |
+| Copied | copy icons in the panel (phone, phone number ID) |
+| API key copied · recorded in audit log | Copy the API key? → Copy key |
 | Incoming messages now deliver to Tars · Delivery to Tars re-applied | Point this number to Tars → Point to Tars |
-| Checking delivery… → Delivery OK · {name} can send messages / ⚠ Delivery failing · {reason} | Check delivery |
 | {agent} now replies on {name} · {agent} disconnected from {name} + Undo → Change undone | agent change (§4) |
 | {agent} moved to {new}[ · {rep} now on {old}] + Undo → Move undone | Move agent |
 | {name} removed + Undo → {name} restored | Remove number |

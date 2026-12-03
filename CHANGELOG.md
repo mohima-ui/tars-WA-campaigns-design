@@ -3,6 +3,14 @@
 Design changes for engineering. Newest first. Each entry says what changed
 against **staging** and where the full spec lives in `docs/HANDOFF.md`.
 
+## 2026-12-03 — WhatsApp Settings: row ⋯ menu trimmed
+
+### Changed in the design
+
+1. The table's **⋯ menu** is now just **View details** and **Remove number**.
+   Copy number, Copy API key and Check delivery are gone — the API key is only
+   copyable from the panel's Connection tab (with its confirmation). → HANDOFF §3.4
+
 ## 2026-12-03 — WhatsApp Settings: Manage connection (360dialog)
 
 ### Changed in the design
