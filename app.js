@@ -124,6 +124,8 @@ function campaignPage(r) {
 function renderPage() {
   const r = route();
   const page = $('#page');
+  if (r.name === 'templates' || r.name === 'campaigns') { window.TPL && TPL.page(r); return; }
+  document.querySelector('.app').classList.remove('in-campaigns');
   if (r.name === 'campaign') { page.innerHTML = campaignPage(r); return; }
   const isEmpty = r.name === 'empty';
   page.innerHTML = `
@@ -711,7 +713,7 @@ function render() {
   renderPage();
   renderOverlay();
   const r = route();
-  const key = r.name === 'number' ? 'number/' + r.a : r.name === 'connect' ? 'connect/1' : r.name === 'list' ? '' : r.name;
+  const key = r.name === 'number' ? 'number/' + r.a : r.name === 'connect' ? 'connect/1' : r.name === 'list' ? '' : r.name === 'templates' && r.a ? 'templates/' + r.a : r.name;
   document.querySelectorAll('.proto-bar a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#/' + key));
 }
 const rerenderOverlayOnly = () => renderOverlay();
@@ -906,6 +908,7 @@ document.addEventListener('change', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (['templates', 'campaigns'].includes(route().name)) return; // handled in templates.js
     if (document.querySelector('.picker')) closePicker();
     else if (route().name === 'number' && isDirty(currentNum())) { ui.warnUnsaved = true; updateFoot(); $('#dfoot')?.classList.add('shake'); }
     else if (route().name === 'copykey') { const b = ui.copyCtx?.ret || ''; ui.copyCtx = null; go(b); }

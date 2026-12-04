@@ -1,7 +1,26 @@
 # Changelog
 
 Design changes for engineering. Newest first. Each entry says what changed
-against **staging** and where the full spec lives in `docs/HANDOFF.md`.
+against **staging** and where the full spec lives (`docs/HANDOFF.md` for
+WhatsApp settings, `docs/TEMPLATES.md` for templates).
+
+## 2026-12-04 — Templates: first handoff
+
+### Changed from staging (→ docs/TEMPLATES.md)
+
+1. **WhatsApp account** selector labelled, with phone and template counts. → §2
+2. **Statuses**: Approved · In review · Rejected · Paused, with tabs and
+   reason tooltips. → §1, §2
+3. **List** shows a body preview, Used by and Updated; row menu Use in campaign
+   · Duplicate · Delete. → §2
+4. **Template page**: language tabs with status dots; Edit explains why it's
+   locked in a tooltip; one-line Usage lock; alert with Edit & resubmit for
+   rejected/paused. → §3
+5. **Form**: category as three explained cards; name auto-formats; Add variable
+   inserts at the cursor; variable rule shown up front; sample values right
+   under the body; live checklist + sticky Submit bar. → §4
+6. **Delete** with confirmation and Undo. → §5
+
 
 ## 2026-12-03 — WhatsApp Settings: row ⋯ menu trimmed
 

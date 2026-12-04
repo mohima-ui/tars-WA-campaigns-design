@@ -1,7 +1,11 @@
-# Tars WhatsApp 3.0 — Settings redesign
+# Tars WhatsApp 3.0 — Settings & Templates redesign
 
-The redesign of **Settings → Channels → WhatsApp**: the numbers list, the number
-detail panel, connecting a number, moving an agent and removing a number.
+Two areas:
+
+- **Settings → Channels → WhatsApp** — numbers list, number panel, connect,
+  move agent, remove. Spec: [`docs/HANDOFF.md`](docs/HANDOFF.md)
+- **Campaigns → Templates** — templates list, template page, create / edit /
+  duplicate / add language, delete. Spec: [`docs/TEMPLATES.md`](docs/TEMPLATES.md)
 
 ```bash
 python3 serve.py          # then open http://localhost:4321
@@ -29,6 +33,10 @@ Then click through the prototype — every screen has its own URL:
 | `#/move` | Move agent |
 | `#/remove/onb` | Remove number |
 | `#/empty` | Empty state |
+| `#/templates` | Templates list |
+| `#/templates/anime` | Template page (locked, 2 languages) |
+| `#/templates/summer_sale` | Rejected template |
+| `#/templates/new` | Create template |
 
 [`CHANGELOG.md`](CHANGELOG.md) lists design changes for engineering, newest
 first. [`docs/AUDIT.md`](docs/AUDIT.md) is the UX audit of staging that this
@@ -39,10 +47,12 @@ redesign answers.
 ```
 index.html        app shell: Tars icon rail + Settings sidebar, overlay root, prototype state bar
 styles.css        all styles; tokens in :root at the top. Later blocks override earlier ones.
-app.js            data, rendering and interactions (hash-routed)
+app.js            WhatsApp settings: data, rendering and interactions (hash-routed)
+templates.js      Campaigns → Templates
 serve.py          local server with caching off
 docs/
-  HANDOFF.md      the spec
+  HANDOFF.md      the WhatsApp settings spec
+  TEMPLATES.md    the templates spec
   AUDIT.md        UX audit of staging
 CHANGELOG.md      design changes for engineering
 ```
