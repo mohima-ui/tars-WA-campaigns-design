@@ -76,11 +76,15 @@ sidebar) again.
 same pattern as numbers) and **+ Create template** (primary, 36).
 *Staging had a "Sync now" button.*
 
-**Toolbar** (32 tall controls):
+**Tab row:** Campaigns · Templates on the left; on the right the **WhatsApp
+account** picker (32 tall), so the toolbar below stays one line.
+
+**Toolbar** (32 tall controls; status tabs left, search · Filter · Sort right;
+search min 200):
 
 | Part | Spec |
 |---|---|
-| WhatsApp account | button: grey "WhatsApp account" label, **account name** bold, phone grey, chevron. Menu "WHATSAPP ACCOUNT": each account with phone and template count, ✓ on the current. Switching filters the list and toasts "Showing templates for {name}". *Staging had an unlabelled "test ⌄" select* |
+| WhatsApp account *(tab row, right)* | button: grey "WhatsApp account" label, **account name** bold, phone grey, chevron. Menu "WHATSAPP ACCOUNT": each account with phone and template count, ✓ on the current. Switching filters the list and toasts "Showing templates for {name}". *Staging had an unlabelled "test ⌄" select* |
 | Status tabs | All · Approved · In review · Needs attention (Rejected + Paused) — dot + live count, same style as numbers |
 | Search | "Search templates" — name and body |
 | Filter | CATEGORY: Any / Marketing / Utility / Authentication (radios). Active: purple "Category · {name}" |

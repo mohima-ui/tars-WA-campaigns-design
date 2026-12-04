@@ -69,6 +69,7 @@
 
   // ---------- Shared bits ----------
   const pill = (st) => `<span class="pill ${STATUS[st].cls}">${STATUS[st].label}</span>`;
+  const accBtn = () => { const a = acc(); return `<button class="drop acc-btn" data-tact="acc-menu" aria-haspopup="true"><span class="acc-k">WhatsApp account</span><b>${esc(a.name)}</b><span class="acc-p">${a.phone}</span>${I.chev}</button>`; };
   const tabsHead = (active) => `
     <div class="page-head">
       <div><h1>Campaigns</h1><p>Create and manage messaging campaigns.</p></div>
@@ -80,6 +81,7 @@
     <div class="ptabs" role="tablist">
       <a class="ptab ${active === 'campaigns' ? 'on' : ''}" role="tab" href="#/campaigns">Campaigns</a>
       <a class="ptab ${active === 'templates' ? 'on' : ''}" role="tab" href="#/templates">Templates</a>
+      ${active === 'templates' ? `<div class="ptabs-right">${accBtn()}</div>` : ''}
     </div>`;
 
   // Message rendering for content card + phone preview
@@ -144,7 +146,6 @@
     return `${tabsHead('templates')}
       <div class="toolbar">
         <div class="tools">
-          <button class="drop acc-btn" data-tact="acc-menu" aria-haspopup="true"><span class="acc-k">WhatsApp account</span><b>${esc(a.name)}</b><span class="acc-p">${a.phone}</span>${I.chev}</button>
           <div class="tabs" role="tablist" aria-label="Filter by status">
             ${tabs.map(([k, l, d]) => `<button class="tab ${S.filter === k ? 'on' : ''}" role="tab" aria-selected="${S.filter === k}" data-tfilter="${k}"><span class="dot" style="background:${d}"></span>${l}<span class="count">${count(k)}</span></button>`).join('')}
           </div>

@@ -997,4 +997,10 @@ html { scroll-padding-bottom: 96px; }
 .app.in-campaigns.nav-collapsed .rail { display: flex; }
 @media (max-width: 900px) { .app.in-campaigns .mainnav { display: none; } .app.in-campaigns .rail { display: flex; } }
 
-.app.in-campaigns .toolbar > .tools:last-child { margin-left: auto; }
+
+/* account picker lives at the right of the Campaigns | Templates tab row */
+.ptabs { align-items: center; }
+.ptabs-right { margin-left: auto; padding-bottom: 6px; }
+.ptabs-right .acc-btn { height: 32px; }
+
+.app.in-campaigns .toolbar .search { min-width: 200px; }
