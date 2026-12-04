@@ -153,7 +153,7 @@
         <div class="tools">
           <label class="search">${I.search}<input id="tq" type="search" placeholder="Search templates" value="${esc(S.query)}" aria-label="Search templates"></label>
           <button class="drop ${S.cat ? 'active' : ''}" data-tact="cat-menu" aria-haspopup="true">${I.filter}${S.cat ? `Category · ${S.cat}` : 'Filter'}</button>
-          <button class="drop ${S.sort !== 'updated' ? 'active' : ''}" data-tact="sort-menu" aria-haspopup="true">${I.sort}Sort by: ${SORTS[S.sort]}</button>
+          <button class="drop ${S.sort !== 'updated' ? 'active' : ''}" data-tact="sort-menu" aria-haspopup="true">${I.sort}Sort by</button>
         </div>
       </div>
       <div class="table-wrap"><div class="ttable">

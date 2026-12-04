@@ -88,7 +88,7 @@ search min 200):
 | Status tabs | All · Approved · In review · Needs attention (Rejected + Paused) — dot + live count, same style as numbers |
 | Search | "Search templates" — name and body |
 | Filter | CATEGORY: Any / Marketing / Utility / Authentication (radios). Active: purple "Category · {name}" |
-| Sort by | Recently updated (default) · Name A–Z · Most used. Active when not default |
+| Sort by | button always reads "Sort by"; the choice shows as the selected radio in its menu — Recently updated (default) · Name A–Z · Most used. Purple when not the default |
 
 **Table** — white card, 12px radius:
 
