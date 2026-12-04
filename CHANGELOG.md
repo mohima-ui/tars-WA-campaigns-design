@@ -8,6 +8,8 @@ WhatsApp settings, `docs/TEMPLATES.md` for templates).
 
 ### Changed from staging (→ docs/TEMPLATES.md)
 
+0. Campaigns area uses staging's **full sidebar** (collapsible to the icon
+   rail). → §1
 1. **WhatsApp account** selector labelled, with phone and template counts. → §2
 2. **Statuses**: Approved · In review · Rejected · Paused, with tabs and
    reason tooltips. → §1, §2

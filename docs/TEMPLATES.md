@@ -40,9 +40,18 @@ account* (WhatsApp Business Account) and are approved **per language**.
 
 ## 1. Shell and statuses
 
-**Shell.** Campaigns is its own area: the Tars icon rail only (no Settings
-sidebar), **Campaigns** icon active (`#F1ECFB` tile, purple icon). Leaving for
-Settings brings the Settings sidebar back.
+**Shell.** Campaigns uses the **full sidebar** (staging's 3.0 nav), not the icon
+rail: 220 wide, white, 1px right border.
+
+| Part | Spec |
+|---|---|
+| Top (64 tall, bottom border) | Tars logo (26, `#F5A23B`), workspace "Tars" 14px semibold, ⇅ switch (15) |
+| Groups (10.5px `#7A7A83` caps, .08em) | ENGAGEMENT: Conversations · **Campaigns** (active `#F1ECFB` / `#632E9B`) · Users — AI RESOURCES: AI Agents · Knowledge · Tools — INSIGHTS: Analytics. Items 13px with 16px icons, 8×10 padding, 8px radius, hover `#F5F4F4` |
+| Bottom (top border) | avatar "M" (28, `#2C8C9C`) → Settings · collapse button |
+| Collapse | switches to the icon rail; the rail's "Toggle panel" opens the full sidebar again. Under 900px the rail is used |
+
+Going to Settings (avatar) shows the Settings shell (icon rail + Settings
+sidebar) again.
 
 **Page head** (list and Campaigns tab): "Campaigns", 20px semibold; under it
 "Create and manage messaging campaigns." Tabs **Campaigns** · **Templates**

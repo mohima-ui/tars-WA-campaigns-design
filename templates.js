@@ -369,6 +369,12 @@
       page.innerHTML = detailView(t);
     },
   };
+  // sidebar: collapse to the icon rail and back
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.mn-collapse')) document.querySelector('.app').classList.add('nav-collapsed');
+    else if (e.target.closest('.rail-bottom button[aria-label="Toggle panel"]') && document.querySelector('.app').classList.contains('in-campaigns')) document.querySelector('.app').classList.remove('nav-collapsed');
+  });
+
   // app.js renders before this file loads — render again if we opened on a templates URL
   if (['templates', 'campaigns'].includes(route().name)) render();
 

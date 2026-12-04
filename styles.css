@@ -972,3 +972,29 @@ html { scroll-padding-bottom: 96px; }
 .tcard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .tcard-head h3 { display: flex; align-items: baseline; gap: 2px; }
 .tcard-head .tcard-sub { margin: 2px 0 0; }
+
+/* Campaigns area: full sidebar instead of the icon rail */
+.mainnav { display: none; width: 220px; flex: none; flex-direction: column; background: #FFFFFF; border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; }
+.app.in-campaigns .mainnav { display: flex; }
+.app.in-campaigns .rail { display: none; }
+.mn-top { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 14px 0 16px; border-bottom: 1px solid var(--border); }
+.mn-logo { display: flex; }
+.mn-ws { flex: 1; font-weight: 600; font-size: 14px; }
+.mn-switch { border: 0; background: none; color: var(--muted); display: flex; padding: 4px; border-radius: 6px; cursor: pointer; }
+.mn-switch:hover { background: #F5F4F4; }
+.mn-switch svg { width: 15px; height: 15px; stroke-width: 2; }
+.mn-body { padding: 18px 10px 0; display: flex; flex-direction: column; }
+.mn-body .nav-label { font-size: 10.5px; color: #7A7A83; letter-spacing: .08em; padding: 18px 10px 8px; }
+.mn-body .nav-label:first-child { padding-top: 0; }
+.mn-body .nav-item { padding: 8px 10px; }
+.mn-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-top: 1px solid var(--border); }
+.mn-avatar { width: 28px; height: 28px; border-radius: 7px; background: #2C8C9C; color: #fff; font-weight: 500; font-size: 13px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.mn-collapse { border: 0; background: none; color: #5A5A63; display: flex; padding: 4px; border-radius: 6px; cursor: pointer; }
+.mn-collapse:hover { background: #F5F4F4; }
+.mn-collapse svg { width: 18px; height: 18px; }
+/* collapsed → back to the icon rail */
+.app.in-campaigns.nav-collapsed .mainnav { display: none; }
+.app.in-campaigns.nav-collapsed .rail { display: flex; }
+@media (max-width: 900px) { .app.in-campaigns .mainnav { display: none; } .app.in-campaigns .rail { display: flex; } }
+
+.app.in-campaigns .toolbar > .tools:last-child { margin-left: auto; }
