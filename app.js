@@ -240,6 +240,7 @@ const DIALOG = '<div class="scrim scrim-top"></div><div class="modal-wrap modal-
 function renderOverlay() {
   const r = route();
   queueMicrotask(() => { lastRouteName = r.name; });
+  if (['templates', 'campaigns'].includes(r.name)) return; // templates.js owns the overlay here
   const ov = $('#overlay');
   const key = r.name + '/' + (r.a || '');
   ov.classList.toggle('static', key === lastOverlayKey);
@@ -713,7 +714,10 @@ function render() {
   renderPage();
   renderOverlay();
   const r = route();
-  const key = r.name === 'number' ? 'number/' + r.a : r.name === 'connect' ? 'connect/1' : r.name === 'list' ? '' : r.name === 'templates' && r.a ? 'templates/' + r.a : r.name;
+  // Prototype bar: show only the current section's states
+  const sec = r.name === 'templates' ? 'templates' : r.name === 'campaigns' ? 'campaigns' : 'settings';
+  document.querySelectorAll('.proto-group').forEach((g) => g.classList.toggle('on', g.dataset.sec === sec));
+  const key = r.name === 'number' ? 'number/' + r.a : r.name === 'connect' ? 'connect/1' : r.name === 'list' ? '' : [r.name, r.a, r.b].filter(Boolean).join('/');
   document.querySelectorAll('.proto-bar a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#/' + key));
 }
 const rerenderOverlayOnly = () => renderOverlay();
@@ -723,7 +727,7 @@ const refreshAll = () => { renderPage(); renderOverlay(); };
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a, [data-open], [data-act]');
   if (t && t.tagName === 'A' && t.getAttribute('href') === '#') { e.preventDefault(); }
-  if (!e.target.closest('.picker') && !e.target.closest('[data-pick]') && !e.target.closest('[data-menu]') && !e.target.closest('[data-pickrep]') && !e.target.closest('[data-rowmenu]')) closePicker();
+  if (!e.target.closest('.picker') && !e.target.closest('[data-pick]') && !e.target.closest('[data-menu]') && !e.target.closest('[data-pickrep]') && !e.target.closest('[data-rowmenu]') && !e.target.closest('[data-tdd]') && !e.target.closest('[data-cdd]') && !e.target.closest('[data-cmenu]')) closePicker();
   if (!t) return;
   if (t.hasAttribute('data-stop') && t.tagName === 'A') { e.preventDefault(); }
   const d = t.dataset;

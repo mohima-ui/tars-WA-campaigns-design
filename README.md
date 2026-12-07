@@ -1,18 +1,22 @@
-# Tars WhatsApp 3.0 — Settings & Templates redesign
+# Tars WhatsApp 3.0 — Settings, Templates & Campaigns redesign
 
-Two areas:
+Three areas, one spec: [`docs/HANDOFF.md`](docs/HANDOFF.md) (Part A numbers ·
+Part B templates · Part C campaigns).
 
 - **Settings → Channels → WhatsApp** — numbers list, number panel, connect,
-  move agent, remove. Spec: [`docs/HANDOFF.md`](docs/HANDOFF.md)
+  move agent, remove. → Part A
 - **Campaigns → Templates** — templates list, template page, create / edit /
-  duplicate / add language, delete. Spec: [`docs/TEMPLATES.md`](docs/TEMPLATES.md)
+  duplicate / add language, delete. → Part B
+- **Campaigns** (`#/campaigns`) — list, create (side sheet, Audience or Webhook),
+  Audience campaign page with analytics, and the rebuilt Webhook campaign page. → Part C
 
 ```bash
 python3 serve.py          # then open http://localhost:4321
 ```
 
 No install, no build — plain HTML, CSS and JS. Data is fake and in memory
-(reload resets it). The **grid icon at the bottom-left** jumps between states.
+(reload resets it). The **grid icon at the bottom-left** jumps between states — it shows only the
+states of the section you're in (WhatsApp settings, Templates or Campaigns).
 
 ## Building from it
 
@@ -49,10 +53,12 @@ index.html        app shell: Tars icon rail + Settings sidebar, overlay root, pr
 styles.css        all styles; tokens in :root at the top. Later blocks override earlier ones.
 app.js            WhatsApp settings: data, rendering and interactions (hash-routed)
 templates.js      Campaigns → Templates
+campaigns.js      Campaigns (list, create sheet, segment + API campaign pages)
 serve.py          local server with caching off
 docs/
-  HANDOFF.md      the WhatsApp settings spec
-  TEMPLATES.md    the templates spec
+  HANDOFF.md      the full spec — Part A numbers · Part B templates · Part C campaigns
+  TEMPLATES.md    pointer to HANDOFF.md Part B
+  CAMPAIGNS.md    pointer to HANDOFF.md Part C
   AUDIT.md        UX audit of staging
 CHANGELOG.md      design changes for engineering
 ```

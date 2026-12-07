@@ -85,16 +85,30 @@
     <button type="button" class="proto-toggle" id="protoToggle" aria-expanded="false" aria-label="Show prototype states" title="Prototype states">
       <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </button>
-    <span>States</span>
-    <a href="#/">List</a>
-    <a href="#/empty">Empty</a>
-    <a href="#/number/onb">Detail · expired</a>
-    <a href="#/number/test">Detail · verify</a>
-    <a href="#/connect/1">Connect</a>
-    <a href="#/move">Move agent</a>
-    <a href="#/templates">Templates</a>
-    <a href="#/templates/anime">Template page</a>
-    <a href="#/templates/new">Create template</a>
+    <div class="proto-group" data-sec="settings">
+      <span>WhatsApp states</span>
+      <a href="#/">List</a>
+      <a href="#/empty">Empty</a>
+      <a href="#/number/onb">Detail · expired</a>
+      <a href="#/number/test">Detail · verify</a>
+      <a href="#/connect/1">Connect</a>
+      <a href="#/move">Move agent</a>
+    </div>
+    <div class="proto-group" data-sec="templates">
+      <span>Template states</span>
+      <a href="#/templates/empty">Empty</a>
+      <a href="#/templates">List</a>
+      <a href="#/templates/new">Create</a>
+    </div>
+    <div class="proto-group" data-sec="campaigns">
+      <span>Campaign states</span>
+      <a href="#/campaigns">List</a>
+      <a href="#/campaigns/holiday_orders">Sent · results</a>
+      <a href="#/campaigns/winback_dec">Scheduled</a>
+      <a href="#/campaigns/order_updates">API campaign</a>
+      <a href="#/campaigns/support_router">API · usecases</a>
+      <a href="#/campaigns/new">Create</a>
+    </div>
     <button type="button" class="proto-close" id="protoClose" aria-label="Hide prototype states" title="Hide">
       <svg viewBox="0 0 24 24" width="14" height="14"><path d="m6 9 6 6 6-6"/></svg>
     </button>
@@ -102,5 +116,6 @@
 
   <script src="app.js"></script>
   <script src="templates.js"></script>
+  <script src="campaigns.js"></script>
 </body>
 </html>

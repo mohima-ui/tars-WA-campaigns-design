@@ -1,8 +1,52 @@
 # Changelog
 
 Design changes for engineering. Newest first. Each entry says what changed
-against **staging** and where the full spec lives (`docs/HANDOFF.md` for
-WhatsApp settings, `docs/TEMPLATES.md` for templates).
+against **staging** and where the full spec lives. Since 7 Dec everything is
+in `docs/HANDOFF.md`: Part A numbers, Part B templates, Part C campaigns.
+(Older entries point at `docs/TEMPLATES.md` / `docs/CAMPAIGNS.md`, now merged
+into it.)
+
+## 2026-12-07 — Campaigns: after the review with Harsh (→ HANDOFF.md Part C)
+
+1. **Staging names back**: Audience / Webhook / Usecase webhook (tag beside the
+   name); "Entry gambit". → C0, C2
+2. **Statuses**: staging's set — Draft · Scheduled · Active · Paused ·
+   Completed · Failed · Cancelled (Running shows as Active). "N need
+   attention" chip = Failed or Paused. → C1, C2
+3. **List**: Channel and Type columns removed; Failed column back (red ≥ 2%);
+   % with counts on hover; compact rows. → C2
+4. **Pages**: tabs Overview · Analytics (Audience) and Overview · Usecases ·
+   Test · Analytics (Webhook); usage line under the title; Analytics = stat
+   cards, delivery funnel, engagement over time (24h · 7d · 28d), failure
+   donut, expandable recipients; Re-send to failed (N) only when completed. → C3, C4
+5. **Webhook Overview**: 3 steps (API key · Send a request · Test); Body fields,
+   extra keys and the import file preview collapsed; Manage keys + Create key;
+   Postman / OpenAPI import. Usecases: no Status column, no Retire. → C4
+6. **Create**: Audience default; Channel with no default; Audience before
+   Message; variables with Contact field / Static text / Custom data +
+   fallback; header media upload; Webhook One template / Chosen per request;
+   Send now / Schedule cards; "Send campaign"; processing state on create. → C5
+
+## 2026-12-04 — Campaigns: first handoff
+
+### Changed from staging (→ docs/CAMPAIGNS.md)
+
+1. **Kinds renamed for what they do**: "To a segment" / "From your system
+   (API)" instead of Audience / Webhook / Usecase webhook. → §0
+2. **List**: account selector shared with Templates; Channel, Type badges,
+   Failed and Created columns removed; one number format (percent + count);
+   status sub-line; amber "N with failures" chip. → §2
+3. **Segment campaign page**: opens on Results when sent; funnel from
+   Recipients (failures no longer vanish); failures grouped by reason with
+   plain explanations; Re-send only to retryable people, with a dialog. → §3
+4. **API campaign page rebuilt**: Overview (health line, stats, calls per day,
+   recent messages) · Setup in 3 steps (campaign-scoped key created in place,
+   one code sample, test) · Test (dry run, live preview) · Usecases (switch +
+   one menu, Retire vs Delete explained). Cancel moved into ⋯. One save model.
+   → §4
+5. **Create** is a side sheet like templates; real dependencies instead of a fake
+   stepper; variables mapped to contact fields; cost visible; **review dialog
+   before sending** (staging sent with no confirmation). → §5
 
 ## 2026-12-04 — Templates: first handoff
 
@@ -11,17 +55,27 @@ WhatsApp settings, `docs/TEMPLATES.md` for templates).
 0. Campaigns area uses staging's **full sidebar** (collapsible to the icon
    rail). → §1
 1. **WhatsApp account** selector labelled, with phone and template counts. → §2
-2. **Statuses**: Approved · In review · Rejected · Paused, with tabs and
-   reason tooltips. → §1, §2
+2. **Statuses**: Approved · In review · Rejected · Paused, with reason
+   tooltips. No status tabs — Status is in Filter, and an amber "N need attention"
+   chip appears next to the account selector only when something's wrong. → §1, §2
 3. **List** shows a body preview, Used by and Updated; row menu Use in campaign
    · Duplicate · Delete. → §2
 4. **Template page**: language tabs with status dots; Edit explains why it's
    locked in a tooltip; one-line Usage lock; alert with Edit & resubmit for
    rejected/paused. → §3
-5. **Form**: category as three explained cards; name auto-formats; Add variable
-   inserts at the cursor; variable rule shown up front; sample values right
-   under the body; live checklist + sticky Submit bar. → §4
+5. **Form** always opens in a **520px side sheet** (Create from the list or the
+   empty state, Duplicate, Edit, Add language)
+   over the page it came from, with the preview on demand (**Preview** floats
+   the phone beside the sheet). Unsaved changes ask "Discard…?" in the footer.
+   Category is a dropdown (each option explains itself); required fields get a
+   red *, optional ones "(optional)"; dropdowns open right under the field;
+   name auto-formats; **variables are `{{n}}` chips that hold their own
+   sample** (Add variable follows the cursor inside the body field; adding one opens "Sample for {{n}}" right there; click a chip to
+   edit; numbering is automatic; no separate Sample values box); footer is just Cancel · Submit. → §4
 6. **Delete** with confirmation and Undo. → §5
+7. **Empty state** for an account with no templates: "Create your first
+   template", one Create button, and three steps (Write · Meta reviews · Send),
+   matching the WhatsApp settings empty state. → §2
 
 
 ## 2026-12-03 — WhatsApp Settings: row ⋯ menu trimmed
