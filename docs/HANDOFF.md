@@ -21,27 +21,11 @@ and dialogs are specified once, in Part A §8 and §10.
 
 ---
 
-## Review with Harsh — 7 Dec 2026
+## Open questions
 
-What was agreed on the call, and where it is now:
+Please confirm with design before building:
 
-| # | Decision | Status | Where |
-|---|---|---|---|
-| 1 | No "Type of campaign" column — type is a tag beside the name | Done | C2 |
-| 2 | Statuses follow staging (Draft · Scheduled · Running · Active · Paused · Completed · Failed · Cancelled). Running and Active share the label **Active** | Done | C1 |
-| 3 | Chip above the list — now **"N need attention"** = Failed or Paused campaigns | Done | C2 |
-| 4 | Create campaign in a side panel, not a separate page; Audience selected by default | Done | C5 |
-| 5 | Message variables: **Contact field · Static text · Custom data** + **Fallback**; contact fields Name · Phone number · Email · Company · Country · City | Done | C5 |
-| 6 | **Header media** upload in the campaign when the template has an image / video / document header | Done | C5 |
-| 7 | Webhook: **One template / Chosen per request** (usecase); usecase gets the same variables as Audience | Done | C5 |
-| 8 | Webhook Overview: keep what's needed now up front, the rest collapsed (Body fields, extra API keys, file preview) | Done | C4.1 |
-| 9 | Manage keys goes to Settings → API keys | Done | C4.1 |
-| 10 | Usecases: remove the **Status** column; no **Retire** — just on/off and Remove | Done | C4.2 |
-| 11 | Templates: label-left layout on the template page · **Needs attention** filter · body can't start or end with a variable | Done | B |
-
-**Open — please confirm with design before building:**
-- **Failed column in the list** shows % (count on hover). The call's action
-  item said "counts, not percentages"; Analytics already shows Failed as a
+- **Failed column in the list** shows % (count on hover). Analytics already shows Failed as a
   count. Decide whether the list column switches too.
 - **Language dropdown** in Create campaign shows only for multi-language
   templates; staging always shows it.
@@ -1392,8 +1376,7 @@ Validate → **Test** · Analytics → **Analytics**.
    - Dark code block with **cURL / Body (JSON)** switch + copy. The example
      body includes `media` only when the template has a media header, and
      `"data": { "order_id": "A1042" }`.
-   - **Body fields** — collapsed by default (progressive disclosure, as agreed
-     with Harsh). Rows: `to` Required · `usecase` Required (lists the names) ·
+   - **Body fields** — collapsed by default (progressive disclosure). Rows: `to` Required · `usecase` Required (lists the names) ·
      `params` Required (`{{n}}` chips, in order) · `media.url` Required (only
      with a media header) · `data` Optional — hidden data for the reply
      conversation, read as `{{trigger.data.<key>}}`; up to 50 top-level keys
@@ -1416,7 +1399,7 @@ Revoke the key or duplicate the campaign to change them." + **Duplicate**.
 **Add usecase** (primary).
 Table: **Usecase** (mono name) · **Template** (link + category · language) ·
 **On** (small switch, 28×16; instant, toast) · ⋯ (Edit · **Remove**).
-- **No Status column** (removed after the 7 Dec review — the switch already
+- **No Status column** (the switch already
   says on/off).
 - **No "Retire".** Remove confirms once: "Remove {name}? Requests that name
   `{name}` will be refused. To stop it for a while instead, turn it off."
