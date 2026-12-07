@@ -21,19 +21,6 @@ and dialogs are specified once, in Part A §8 and §10.
 
 ---
 
-## Open questions
-
-Please confirm with design before building:
-
-- **Failed column in the list** shows % (count on hover). Analytics already shows Failed as a
-  count. Decide whether the list column switches too.
-- **Language dropdown** in Create campaign shows only for multi-language
-  templates; staging always shows it.
-- **One template** webhooks still show a note for variables ("Your system
-  sends a value for `{{1}}`…") instead of per-variable sources.
-
----
-
 # Part A — WhatsApp numbers
 
 **Settings → Channels → WhatsApp**: the page where a workspace connects its
